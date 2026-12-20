@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="web-version" content="12">
+<meta name="web-version" content="13">
 <meta name="min-native" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
@@ -76,6 +76,8 @@ input[type=number]{-moz-appearance:textfield}
 .lrow .tog{display:flex;gap:4px;align-items:center;margin:0;font-size:13px;font-weight:400}
 .lrow .tog input{width:auto;margin:0}
 .lrow .dot{width:22px;height:22px}
+.orow,.ohead{display:grid;grid-template-columns:1fr 86px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.ohead{font-size:12px;color:var(--mute);margin:14px 0 6px}
 details.more{border-top:1px solid var(--line);margin-top:16px}
 details.more.first{border-top:0;margin-top:0}
 summary{list-style:none;cursor:pointer;padding:12px 0 2px;color:var(--acc);font-weight:600;display:flex;align-items:center;gap:8px}
@@ -213,6 +215,13 @@ body.menu #drawer{transform:none}
       <div class="frow"><label for="n">Velas</label><div class="ctl suf"><input id="n" data-k="n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1" autocomplete="off"><span id="nUnit">velas</span></div></div>
       <div class="frow"><label for="vol">ml de cada recipiente <button type="button" class="i" data-info="vol" aria-label="Ayuda">ⓘ</button></label><div class="ctl suf"><input id="vol" data-k="vol" type="number" inputmode="decimal" min="1"><span>ml</span></div></div>
       <div class="frow"><label for="ess">Aceite esencial</label><div class="ctl"><select id="ess" data-k="ess"></select></div></div>
+      <div class="cpanel" id="omulti" hidden>
+        <div class="ohead" style="margin-top:0"><span>Aceite</span><span>% de la vela</span><span></span></div>
+        <div id="orows"></div>
+        <button class="btn sm" id="oadd">+ Añadir aceite</button>
+        <p class="note" style="margin:10px 0 0">Cada aceite va en su parte de la vela (por ejemplo, abajo café y arriba vainilla).</p>
+        <p class="warn" id="owarn" hidden></p>
+      </div>
       <div class="frow" id="pctRow"><label for="pct">Cantidad de aceite <button type="button" class="i" data-info="pct" aria-label="Ayuda">ⓘ</button></label><div class="ctl suf"><input id="pct" data-k="pct" type="number" inputmode="decimal" min="1" step="0.5"><span>%</span></div></div>
       <p class="warn" id="ewarn" hidden></p>
       <div class="frow"><label for="cmodeSel">Color</label><div class="ctl"><select id="cmodeSel"><option value="none">Sin color</option><option value="one">Un color</option><option value="multi">Varios colores</option></select></div></div>
@@ -335,7 +344,7 @@ const SET_GROUPS=[
 ];
 const LISTS=[["ess","Aceites esenciales","€/ml"],["con","Recipientes","€/ud"],["wick","Mechas","€/ud"],["pack","Embalaje","€/ud"]];
 const natural=n=>/^\s*(blanc|natural|sin col|crud|cera)/i.test(n||""); // partes sin colorante
-const RF=["vol","per100","pct","ess","con","wick","price","pack","nodye","colorName","layers"]; // campos que guarda una receta
+const RF=["vol","per100","pct","ess","con","wick","price","pack","nodye","colorName","layers","oils"]; // campos que guarda una receta
 
 function fresh(){
   const mk=a=>a.map(([name,price])=>({id:uid(),name,price}));
@@ -350,7 +359,7 @@ function fresh(){
 }
 function blankCur(d){
   const m=d.mat,s=d.set,first=l=>m[l][0]?m[l][0].id:"";
-  return {recipeId:null,vol:"100",n:"1",per100:String(s.per100),pct:String(s.pct),ess:"",con:first("con"),wick:first("wick"),price:String(s.price),pack:true,nodye:false,colorName:"",layers:[]};
+  return {recipeId:null,vol:"100",n:"1",per100:String(s.per100),pct:String(s.pct),ess:"",con:first("con"),wick:first("wick"),price:String(s.price),pack:true,nodye:false,colorName:"",layers:[],oils:[]};
 }
 function load(){
   let d=null;
@@ -371,7 +380,8 @@ function load(){
   return d;
 }
 function cleanRefs(d){ // si un material ya no existe, la receta pasa a «Sin aroma» / «—»
-  for(const x of [d.cur,...d.recipes]){if(!x)continue;for(const l of ["ess","con","wick"])if(x[l]&&!d.mat[l].some(m=>m.id===x[l]))x[l]=""}
+  for(const x of [d.cur,...d.recipes]){if(!x)continue;for(const l of ["ess","con","wick"])if(x[l]&&!d.mat[l].some(m=>m.id===x[l]))x[l]="";
+    if(Array.isArray(x.oils)){x.oils=x.oils.filter(o=>d.mat.ess.some(m=>m.id===o.ess));if(x.oils.length<2){if(x.oils[0])x.ess=x.oils[0].ess;x.oils=[]}}}
 }
 let DB=load();
 const save=()=>{
@@ -391,9 +401,13 @@ function calc(c){
   const per100=Math.max(num(c.per100,S.per100),1);
   const wax=V*per100/100;
   const stear=wax*S.stear/100;
-  const ess=find("ess",c.ess),con=find("con",c.con),wick=find("wick",c.wick);
+  const mo=multiOil(c);
+  const oilL=mo?c.oils.map(o=>({it:find("ess",o.ess),p:Math.max(num(o.pct,0),0)})):[];
+  const oSum=oilL.reduce((a,o)=>a+o.p,0);
+  const ess=mo?{id:"__multi",name:oilL.map(o=>o.it.name).join(" + "),price:0}:find("ess",c.ess),con=find("con",c.con),wick=find("wick",c.wick);
   const pct=ess.none?0:clamp(num(c.pct,S.pct),0,S.pctMax); // «Sin aroma»: sin aceite
   const esG=wax*pct/100, esMl=esG/S.dens, esDr=esMl*S.dpm;
+  const oils=oilL.map(o=>{const fr=oSum>0?o.p/oSum:1/oilL.length;return {name:o.it.name,price:num(o.it.price,0),fr,esMl:esMl*fr,esDr:esDr*fr}});
   // colores: cada parte lleva su cera, esteárico, esencia y (si quieres) colorante
   const L=multi(c)?c.layers.map(l=>({...l,dye:!natural(l.name)})):[{name:"",pct:100,dye:!c.nodye}];
   let sumPct=L.reduce((a,l)=>a+Math.max(num(l.pct,0),0),0);
@@ -406,7 +420,7 @@ function calc(c){
   const parts=[
     ["Cera de soja",wax*M.wax/1000],
     ["Ácido esteárico",stear*M.stear/1000],
-    [ess.name,esMl*num(ess.price,0)],
+    ...(mo?oils.map(o=>[o.name,o.esMl*o.price]):[[ess.name,esMl*num(ess.price,0)]]),
     ["Colorante",(dMin+dMax)/2*M.drop],
     [con.name,num(con.price,0)],
     [wick.name,num(wick.price,0)]
@@ -416,12 +430,13 @@ function calc(c){
   const cost=parts.reduce((a,p)=>a+p[1],0);
   const price=num(c.price,0),gain=price-cost;
   const n=Math.max(parseInt(c.n)||1,1);
-  return {V,per100,pct,wax,stear,esMl,esDr,dMin,dMax,lay,sumPct,multi:multi(c),ess,con,wick,parts,cost,price,gain,n,margin:price>0?gain/price:null};
+  return {V,per100,pct,wax,stear,esMl,esDr,dMin,dMax,lay,sumPct,multi:multi(c),oils:mo?oils:null,oSum,ess,con,wick,parts,cost,price,gain,n,margin:price>0?gain/price:null};
 }
-const norm=(k,v)=>k==="layers"?JSON.stringify(v||[]):k==="nodye"?String(!!v):k==="colorName"?String(v||""):String(v);
-const copyF=(k,v)=>k==="layers"?JSON.parse(JSON.stringify(v||[])):v;
+const norm=(k,v)=>k==="layers"||k==="oils"?JSON.stringify(v||[]):k==="nodye"?String(!!v):k==="colorName"?String(v||""):String(v);
+const copyF=(k,v)=>k==="layers"||k==="oils"?JSON.parse(JSON.stringify(v||[])):v;
 const isDirty=c=>{const r=c.recipeId&&recipe(c.recipeId);return !!r&&RF.some(k=>norm(k,r[k])!==norm(k,c[k]))};
 const multi=c=>Array.isArray(c.layers)&&c.layers.length>=2;
+const multiOil=c=>Array.isArray(c.oils)&&c.oils.length>=2;
 
 /* ---------- Navegación ---------- */
 const TITLES={calc:"Calculadora",recipes:"Recetas",costs:"Gastos y beneficios",mat:"Materiales",set:"Ajustes"};
@@ -497,7 +512,7 @@ function options(id,l,sel){
   let h=list.map(it=>`<option value="${esc(it.id)}">${esc(it.name)}</option>`).join("");
   h=`<option value="">${NONE[l]}</option>`+h;
   if(!list.some(x=>x.id===sel))sel="";
-  if(l==="ess")h+=`<option value="__new">➕ Añadir aceite esencial…</option>`;
+  if(l==="ess"){h+=`<option value="__multi">Varios aceites</option><option value="__new">➕ Añadir aceite esencial…</option>`;if(multiOil(cur()))sel="__multi"}
   $(id).innerHTML=h;$(id).value=sel;
 }
 function newEss(){
@@ -510,19 +525,19 @@ function newEss(){
   $("mOk").onclick=()=>{
     const nm=$("mEss").value.trim();if(!nm){$("mEss").focus();return}
     const it={id:uid(),name:nm,price:num($("mEssP").value,0)};
-    DB.mat.ess.push(it);cur().ess=it.id;save();closeModal();fillInputs();refresh();toast(`Añadido: ${nm}`);
+    DB.mat.ess.push(it);const cc=cur();if(multiOil(cc))cc.oils.push({ess:it.id,pct:"0"});else cc.ess=it.id;save();closeModal();fillInputs();refresh();toast(`Añadido: ${nm}`);
   };
   setTimeout(()=>$("mEss").focus(),50);
 }
 function fillInputs(){
   const c=cur();
-  options("ess","ess",c.ess);options("con","con",c.con);options("wick","wick",c.wick);
+  options("ess","ess",multiOil(c)?"__multi":c.ess);options("con","con",c.con);options("wick","wick",c.wick);
   document.querySelectorAll("[data-k]").forEach(el=>{
     const k=el.dataset.k;
     if(el.type==="checkbox")el.checked=!!c[k];else if(el.tagName!=="SELECT")el.value=c[k];
   });
   $("pct").max=DB.set.pctMax;
-  renderLayers();
+  renderLayers();renderOils();
 }
 const colorsTxt=r=>r.lay.map(l=>`${l.name} ${pctF(l.fr*100)}`).join(" + ");
 const CMAP={rojo:"#d63031",granate:"#7b1e2b",burdeos:"#6d1a2b",rosa:"#f39ab8",fucsia:"#d63384",naranja:"#f08a24",amarillo:"#f2c230",dorado:"#d4a93c",verde:"#2e9e5b",turquesa:"#2bb3b1",azul:"#2e6fd6",morado:"#8e4ec6",lila:"#b39ddb",violeta:"#8e4ec6",marrón:"#8d5a3b",marron:"#8d5a3b",beige:"#e8d9bd",crema:"#f3e9d2",gris:"#9a9a9a",negro:"#222",blanco:"#ffffff"};
@@ -534,6 +549,23 @@ function renderLayers(){
   if(!m)return;
   $("lrows").innerHTML=c.layers.map((l,i)=>`<div class="lrow"><span class="dot" data-lydot="${i}" style="background:${dotColor(l.name,!natural(l.name))}"></span><input data-ly="${i}" data-f="name" value="${esc(l.name)}" placeholder="Color" aria-label="Color"><div class="suf"><input data-ly="${i}" data-f="pct" type="number" inputmode="decimal" min="0" max="100" value="${esc(l.pct)}" aria-label="% de la vela" style="padding-right:30px"><span>%</span></div><button class="x" data-lydel="${i}" aria-label="Quitar">×</button></div>`).join("");
 }
+function renderOils(){
+  const c=cur(),m=multiOil(c);
+  $("omulti").hidden=!m;if(!m)return;
+  const opts=sel=>DB.mat.ess.map(it=>`<option value="${esc(it.id)}"${it.id===sel?" selected":""}>${esc(it.name)}</option>`).join("");
+  $("orows").innerHTML=c.oils.map((o,i)=>`<div class="orow"><select data-oi="${i}" data-of="ess" aria-label="Aceite">${opts(o.ess)}</select><div class="suf"><input data-oi="${i}" data-of="pct" type="number" inputmode="decimal" min="0" max="100" value="${esc(o.pct)}" aria-label="% de la vela" style="padding-right:30px"><span>%</span></div><button class="x" data-odel="${i}" aria-label="Quitar">×</button></div>`).join("");
+}
+$("oadd").onclick=()=>{const c=cur(),used=c.oils.map(o=>o.ess),L=DB.mat.ess;const it=L.find(x=>!used.includes(x.id))||L[0];if(!it)return;c.oils.push({ess:it.id,pct:"0"});save();renderOils();refresh()};
+const onOil=e=>{
+  const d=e.target.dataset;if(d.oi==null)return;e.stopPropagation();
+  const o=cur().oils[+d.oi];if(!o)return;o[d.of]=e.target.value;save();refresh();
+};
+$("orows").addEventListener("input",onOil);$("orows").addEventListener("change",onOil);
+$("orows").addEventListener("click",e=>{
+  const b=e.target.closest("[data-odel]");if(!b)return;const c=cur();
+  c.oils.splice(+b.dataset.odel,1);if(c.oils.length<2){if(c.oils[0])c.ess=c.oils[0].ess;c.oils=[]}
+  save();fillInputs();refresh();
+});
 $("cmodeSel").onchange=e=>{
   const c=cur(),m=e.target.value;
   if(m==="multi"){if(!multi(c))c.layers=[{name:"Rojo",pct:"50",dye:true},{name:"Blanco",pct:"50",dye:false}]}
@@ -555,7 +587,11 @@ $("lrows").addEventListener("click",e=>{
 function onField(e){
   const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;
   const c=cur();
-  if(k==="ess"&&el.value==="__new"){el.value=c.ess;if(!$("modal").classList.contains("open"))newEss();return}
+  if(k==="ess"&&el.value==="__new"){el.value=multiOil(c)?"__multi":c.ess;if(!$("modal").classList.contains("open"))newEss();return}
+  if(k==="ess"&&el.value==="__multi"){
+    if(!multiOil(c)){const L=DB.mat.ess,a=c.ess||(L[0]&&L[0].id)||"",b=(L.find(x=>x.id!==a)||{}).id||a;c.oils=[{ess:a,pct:"50"},{ess:b,pct:"50"}]}
+    save();renderOils();refresh();return}
+  if(k==="ess"){c.oils=[];$("omulti").hidden=true}
   c[k]=el.type==="checkbox"?el.checked:el.value;
   if(k==="n"){const v=el.value.replace(/\D/g,"").replace(/^0+/,"");if(v!==el.value)el.value=v;c.n=v} // solo números
   document.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{if(o!==el&&o.type!=="checkbox")o.value=c[k]});
@@ -574,7 +610,8 @@ function resRows(x,F,withSub){
   const d=drops(x.dMin*F,x.dMax*F);
   return resRow("🕯️","Cera de soja","",fN(x.wax*F),"g")+
     resRow("🧂","Ácido esteárico","",fN(x.stear*F),"g")+
-    (x.esMl>0?resRow("💧","Aceite esencial",`≈ ${Math.round(x.esDr*F)} gotas`,fN(x.esMl*F),"ml"):"")+
+    (x.oils&&x.esMl>0?x.oils.map(o=>resRow("💧",esc(o.name),`${pctF(o.fr*100)} de la vela · ≈ ${Math.round(o.esDr*F)} gotas`,fN(o.esMl*F),"ml")).join(""):
+     x.esMl>0?resRow("💧","Aceite esencial",`≈ ${Math.round(x.esDr*F)} gotas`,fN(x.esMl*F),"ml"):"")+
     (x.dMax>0?resRow("🎨","Colorante",withSub&&x.dMax*F<1?"moja la punta de un palillo":"",d,d==="menos de 1"?"gota":"gotas"):"");
 }
 
@@ -602,6 +639,8 @@ function refresh(){
     const sp=r.sumPct;$("lwarn").hidden=Math.abs(sp-100)<0.01;
     $("lwarn").textContent=`Los porcentajes suman ${pctF(sp)}, no 100 %. Se reparte en proporción: `+r.lay.map(l=>`${l.name} ${pctF(l.fr*100)}`).join(" · ")+".";
   }
+  if(r.oils){const sp=r.oSum;$("owarn").hidden=Math.abs(sp-100)<0.01;
+    $("owarn").textContent=`Los porcentajes suman ${pctF(sp)}, no 100 %. Se reparte en proporción: `+r.oils.map(o=>`${o.name} ${pctF(o.fr*100)}`).join(" · ")+".";}
   // avisos
   const pIn=num(c.pct,0);
   $("pctRow").hidden=r.ess.none;
@@ -656,7 +695,7 @@ $("rnew").onclick=async()=>{
 };
 $("saveBtn").onclick=()=>{
   const c=cur(),rec=c.recipeId&&recipe(c.recipeId),r=calc(c);
-  const name=rec?rec.name:`${r.ess.none?"Vela":r.ess.name.replace(/^(Esencia|Aceite( esencial)?)( de)?\s+/i,"")} ${fN(r.V)} ml`;
+  const name=rec?rec.name:`${r.ess.none?"Vela":r.ess.name.replace(/(^|\+ )(Esencia|Aceite( esencial)?)( de)?\s+/gi,"$1")} ${fN(r.V)} ml`;
   modal(`<h3>${rec?"Guardar receta":"Nueva receta"}</h3>
     <div class="field"><label for="mName">Nombre</label><input id="mName" value="${esc(name)}" maxlength="80"></div>
     <div class="field"><label for="mNotes">Notas <span class="count">(opcional)</span></label><textarea id="mNotes" rows="3" placeholder="Prueba de quemado, temperatura de vertido…">${esc(rec?rec.notes:"")}</textarea></div>
@@ -675,7 +714,7 @@ $("saveBtn").onclick=()=>{
 };
 function recipeText(rec,c){
   const r=calc(c);
-  let t=`🕯️ ${rec?rec.name:"Vela"}\n${fN(r.V)} ml · cera ${fN(r.per100)} g por 100 ml${r.ess.none?" · sin aroma":` · aceite esencial ${pctF(r.pct)}`}\n\nPor vela:\n• Cera de soja: ${fN(r.wax)} g\n• Ácido esteárico: ${fN(r.stear)} g`+(r.esMl>0?`\n• Aceite esencial: ${fN(r.esMl)} ml (≈ ${Math.round(r.esDr)} gotas)`:"")+(r.dMax>0?`\n• Colorante${!r.multi&&c.colorName?` (${c.colorName})`:""}: ${drops(r.dMin,r.dMax)} gotas`:"\n• Sin colorante")+`\n\n${r.ess.name} · ${r.con.name} · ${r.wick.name}`;
+  let t=`🕯️ ${rec?rec.name:"Vela"}\n${fN(r.V)} ml · cera ${fN(r.per100)} g por 100 ml${r.ess.none?" · sin aroma":` · aceite esencial ${pctF(r.pct)}`}\n\nPor vela:\n• Cera de soja: ${fN(r.wax)} g\n• Ácido esteárico: ${fN(r.stear)} g`+(r.oils&&r.esMl>0?r.oils.map(o=>`\n• ${o.name} (${pctF(o.fr*100)} de la vela): ${fN(o.esMl)} ml (≈ ${Math.round(o.esDr)} gotas)`).join(""):r.esMl>0?`\n• Aceite esencial: ${fN(r.esMl)} ml (≈ ${Math.round(r.esDr)} gotas)`:"")+(r.dMax>0?`\n• Colorante${!r.multi&&c.colorName?` (${c.colorName})`:""}: ${drops(r.dMin,r.dMax)} gotas`:"\n• Sin colorante")+`\n\n${r.ess.name} · ${r.con.name} · ${r.wick.name}`;
   if(r.multi)t+=`\n\nPor colores (1 vela):`+r.lay.map(l=>`\n• ${l.name} (${pctF(l.fr*100)}): cera ${fN(l.wax)} g, esteárico ${fN(l.stear)} g, `+(l.esMl>0?`aceite ${fN(l.esMl)} ml, `:"")+(l.dye?`colorante ${drops(l.dMin,l.dMax)} gotas`:"sin colorante")).join("");
   if(rec&&rec.notes)t+=`\n\nNotas: ${rec.notes}`;
   return t;
