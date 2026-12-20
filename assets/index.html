@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="web-version" content="14">
+<meta name="web-version" content="15">
 <meta name="min-native" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
@@ -214,11 +214,12 @@ body.menu #drawer{transform:none}
     <div class="card form">
       <div class="frow"><label for="n">Velas</label><div class="ctl suf"><input id="n" data-k="n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1" autocomplete="off"><span id="nUnit">velas</span></div></div>
       <div class="frow"><label for="vol">ml de cada recipiente <button type="button" class="i" data-info="vol" aria-label="Ayuda">ⓘ</button></label><div class="ctl suf"><input id="vol" data-k="vol" type="number" inputmode="decimal" min="1"><span>ml</span></div></div>
-      <div class="frow"><label for="ess">Aceite esencial</label><div class="ctl"><select id="ess" data-k="ess"></select></div></div>
+      <div class="frow"><label for="amodeSel">Aroma</label><div class="ctl"><select id="amodeSel"><option value="none">Sin aroma</option><option value="one">Un aroma</option><option value="multi">Varios aromas</option></select></div></div>
+      <div class="frow" id="aone" hidden><label for="ess">¿Qué aceite?</label><div class="ctl"><select id="ess" data-k="ess"></select></div></div>
       <div class="frow" id="pctRow"><label for="pct">Cantidad de aceite <button type="button" class="i" data-info="pct" aria-label="Ayuda">ⓘ</button></label><div class="ctl suf"><input id="pct" data-k="pct" type="number" inputmode="decimal" min="1" step="0.5"><span>%</span></div></div>
       <p class="warn" id="ewarn" hidden></p>
       <div class="cpanel" id="omulti" hidden>
-        <div class="ohead" style="margin-top:0"><span>Aceite</span><span>% de la vela</span><span></span></div>
+        <div class="ohead" style="margin-top:0"><span>Aceite esencial</span><span>% de la vela</span><span></span></div>
         <div id="orows"></div>
         <button class="btn sm" id="oadd">+ Añadir aceite</button>
         <p class="note" style="margin:10px 0 0">Cada aceite va en su parte de la vela (por ejemplo, abajo café y arriba vainilla).</p>
@@ -510,9 +511,9 @@ document.addEventListener("click",e=>{
 function options(id,l,sel){
   const list=DB.mat[l];
   let h=list.map(it=>`<option value="${esc(it.id)}">${esc(it.name)}</option>`).join("");
-  h=`<option value="">${NONE[l]}</option>`+h;
+  if(l!=="ess")h=`<option value="">${NONE[l]}</option>`+h;
   if(!list.some(x=>x.id===sel))sel="";
-  if(l==="ess"){h+=`<option value="__multi">Varios aceites</option><option value="__new">➕ Añadir aceite esencial…</option>`;if(multiOil(cur()))sel="__multi"}
+  if(l==="ess")h+=`<option value="__new">➕ Añadir aceite esencial…</option>`;
   $(id).innerHTML=h;$(id).value=sel;
 }
 function newEss(){
@@ -531,7 +532,7 @@ function newEss(){
 }
 function fillInputs(){
   const c=cur();
-  options("ess","ess",multiOil(c)?"__multi":c.ess);options("con","con",c.con);options("wick","wick",c.wick);
+  options("ess","ess",c.ess);options("con","con",c.con);options("wick","wick",c.wick);
   document.querySelectorAll("[data-k]").forEach(el=>{
     const k=el.dataset.k;
     if(el.type==="checkbox")el.checked=!!c[k];else if(el.tagName!=="SELECT")el.value=c[k];
@@ -550,11 +551,19 @@ function renderLayers(){
   $("lrows").innerHTML=c.layers.map((l,i)=>`<div class="lrow"><span class="dot" data-lydot="${i}" style="background:${dotColor(l.name,!natural(l.name))}"></span><input data-ly="${i}" data-f="name" value="${esc(l.name)}" placeholder="Color" aria-label="Color"><div class="suf"><input data-ly="${i}" data-f="pct" type="number" inputmode="decimal" min="0" max="100" value="${esc(l.pct)}" aria-label="% de la vela" style="padding-right:30px"><span>%</span></div><button class="x" data-lydel="${i}" aria-label="Quitar">×</button></div>`).join("");
 }
 function renderOils(){
-  const c=cur(),m=multiOil(c);
+  const c=cur(),m=multiOil(c),mode=m?"multi":c.ess?"one":"none";
+  $("amodeSel").value=mode;$("aone").hidden=mode!=="one";
   $("omulti").hidden=!m;if(!m)return;
   const opts=sel=>DB.mat.ess.map(it=>`<option value="${esc(it.id)}"${it.id===sel?" selected":""}>${esc(it.name)}</option>`).join("");
   $("orows").innerHTML=c.oils.map((o,i)=>`<div class="orow"><select data-oi="${i}" data-of="ess" aria-label="Aceite">${opts(o.ess)}</select><div class="suf"><input data-oi="${i}" data-of="pct" type="number" inputmode="decimal" min="0" max="100" value="${esc(o.pct)}" aria-label="% de la vela" style="padding-right:30px"><span>%</span></div><button class="x" data-odel="${i}" aria-label="Quitar">×</button></div>`).join("");
 }
+$("amodeSel").onchange=e=>{
+  const c=cur(),m=e.target.value,L=DB.mat.ess;
+  if(m==="none"){c.ess="";c.oils=[]}
+  else if(m==="one"){c.oils=[];if(!c.ess){if(!L.length){renderOils();newEss();return}c.ess=L[0].id}}
+  else if(!multiOil(c)){const a=c.ess||(L[0]&&L[0].id)||"",b=(L.find(x=>x.id!==a)||{}).id||a;c.oils=[{ess:a,pct:"50"},{ess:b,pct:"50"}]}
+  save();fillInputs();refresh();
+};
 $("oadd").onclick=()=>{const c=cur(),used=c.oils.map(o=>o.ess),L=DB.mat.ess;const it=L.find(x=>!used.includes(x.id))||L[0];if(!it)return;c.oils.push({ess:it.id,pct:"0"});save();renderOils();refresh()};
 const onOil=e=>{
   const d=e.target.dataset;if(d.oi==null)return;e.stopPropagation();
@@ -587,11 +596,7 @@ $("lrows").addEventListener("click",e=>{
 function onField(e){
   const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;
   const c=cur();
-  if(k==="ess"&&el.value==="__new"){el.value=multiOil(c)?"__multi":c.ess;if(!$("modal").classList.contains("open"))newEss();return}
-  if(k==="ess"&&el.value==="__multi"){
-    if(!multiOil(c)){const L=DB.mat.ess,a=c.ess||(L[0]&&L[0].id)||"",b=(L.find(x=>x.id!==a)||{}).id||a;c.oils=[{ess:a,pct:"50"},{ess:b,pct:"50"}]}
-    save();renderOils();refresh();return}
-  if(k==="ess"){c.oils=[];$("omulti").hidden=true}
+  if(k==="ess"&&el.value==="__new"){el.value=c.ess;if(!$("modal").classList.contains("open"))newEss();return}
   c[k]=el.type==="checkbox"?el.checked:el.value;
   if(k==="n"){const v=el.value.replace(/\D/g,"").replace(/^0+/,"");if(v!==el.value)el.value=v;c.n=v} // solo números
   document.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{if(o!==el&&o.type!=="checkbox")o.value=c[k]});
