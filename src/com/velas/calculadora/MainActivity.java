@@ -7,11 +7,9 @@ import android.os.Looper;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -26,12 +24,13 @@ import java.util.regex.Pattern;
  * La calculadora es una página web (assets/index.html) dentro de un WebView.
  * Actualización automática: al abrir la app se descarga la última versión de la
  * página desde GitHub y se guarda; la próxima vez se usa esa (o al pulsar "Actualizar").
- * La página se sigue sirviendo en la misma dirección (file:///android_asset/index.html),
- * así que las recetas guardadas en el navegador interno no cambian de sitio.
+ * La página descargada se carga con la misma dirección base (file:///android_asset/index.html),
+ * y además la página guarda una copia de los datos en un archivo de la app (datos.json),
+ * así que las recetas no se pierden aunque el navegador interno cambie.
  * Si una página descargada no arranca, se borra y se vuelve a la que trae el APK.
  */
 public class MainActivity extends Activity {
-  static final int NATIVE_VERSION = 2; // súbelo si la página necesita algo nuevo de esta parte Android
+  static final int NATIVE_VERSION = 3; // súbelo si la página necesita algo nuevo de esta parte Android
   static final String UPDATE_URL = "https://raw.githubusercontent.com/JuditGB97/calculadora-velas-android/main/assets/index.html";
   static final String START = "file:///android_asset/index.html";
   static final Pattern VER = Pattern.compile("name=\"web-version\" content=\"(\\d+)\"");
@@ -52,20 +51,21 @@ public class MainActivity extends Activity {
     s.setDomStorageEnabled(true);
     s.setAllowFileAccess(true);
     w.setWebChromeClient(new WebChromeClient());
-    w.setWebViewClient(new WebViewClient() {
-      @Override public WebResourceResponse shouldInterceptRequest(WebView v, String url) {
-        if (url == null || !url.startsWith(START)) return null;
-        byte[] page = pickPage();
-        return page == null ? null : new WebResourceResponse("text/html", "utf-8", new ByteArrayInputStream(page));
-      }
-    });
+    w.setWebViewClient(new WebViewClient());
     w.addJavascriptInterface(new Bridge(), "Android");
     getWindow().setStatusBarColor(0xFFB9642C);
     setContentView(w);
-    if (b != null) w.restoreState(b); else w.loadUrl(START);
+    loadPage();
     checkUpdate(false);
   }
-  @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); w.saveState(b); }
+
+  /* ---- Cargar la página: la descargada si es más nueva, si no la del APK ---- */
+  private void loadPage() {
+    byte[] page = pickPage();
+    if (page == null) { w.loadUrl(START); return; }
+    try { w.loadDataWithBaseURL(START, new String(page, "UTF-8"), "text/html", "utf-8", START); }
+    catch (Exception e) { w.loadUrl(START); }
+  }
 
   // Atrás: primero cierra ventanas/menú o vuelve a la calculadora; si no, sale.
   @Override public void onBackPressed() {
@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
     if (d == null || !compatible(d) || version(d) <= av) return null;
     usingDownloaded = true; loadedVersion = version(d);
     h.postDelayed(new Runnable() { public void run() {
-      if (usingDownloaded && !ready) { web.delete(); w.reload(); } // no arrancó: volver a la del APK
+      if (usingDownloaded && !ready) { web.delete(); loadPage(); } // no arrancó: volver a la del APK
     }}, 8000);
     return d;
   }
@@ -150,7 +150,19 @@ public class MainActivity extends Activity {
       }});
     }
     @JavascriptInterface public void ready() { ready = true; }
-    @JavascriptInterface public void reload() { h.post(new Runnable() { public void run() { w.reload(); } }); }
+    @JavascriptInterface public void reload() { h.post(new Runnable() { public void run() { loadPage(); } }); }
+    // Copia de los datos (recetas, materiales, ajustes) en un archivo de la app
+    @JavascriptInterface public void saveData(String json) {
+      try {
+        File tmp = new File(getFilesDir(), "datos.tmp");
+        FileOutputStream o = new FileOutputStream(tmp); o.write(json.getBytes("UTF-8")); o.close();
+        tmp.renameTo(new File(getFilesDir(), "datos.json"));
+      } catch (Exception e) { }
+    }
+    @JavascriptInterface public String loadData() {
+      byte[] d = read(new File(getFilesDir(), "datos.json"));
+      try { return d == null ? null : new String(d, "UTF-8"); } catch (Exception e) { return null; }
+    }
     @JavascriptInterface public void checkUpdate() { MainActivity.this.checkUpdate(true); }
     @JavascriptInterface public int nativeVersion() { return NATIVE_VERSION; }
   }
