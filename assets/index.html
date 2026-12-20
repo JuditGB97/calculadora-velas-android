@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="web-version" content="6">
+<meta name="web-version" content="7">
 <meta name="min-native" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
@@ -44,9 +44,21 @@ input[type=number]{-moz-appearance:textfield}
 .step button{width:46px;height:44px;border:0;background:transparent;font-size:22px;color:var(--acc);cursor:pointer}
 .step button:active{background:var(--acc2)}
 .step input{width:56px;border:0;border-radius:0;text-align:center;background:transparent;padding:0;height:44px;font-weight:700;font-size:18px}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s;cursor:pointer}
+.sw span::before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span::before{transform:translateX(22px)}
+.cpanel{margin-top:12px;padding:12px;border-radius:14px;background:var(--bg)}
+.crow{display:flex;align-items:center;gap:10px}
+.crow .dot{width:28px;height:28px}
+.crow input{background:var(--card)}
+.chint{margin:8px 0 0;font-size:14px;color:var(--ink)}
+.chint b{font-size:16px}
 .ess-row{display:grid;grid-template-columns:1fr 96px;gap:8px}
 .seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{flex:1;border:0;background:transparent;padding:10px 6px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
+.seg button{flex:1;white-space:nowrap;border:0;background:transparent;padding:10px 6px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
 .seg button+button{border-left:1.5px solid var(--line)}
 .seg button.on{background:var(--acc);color:#fff;font-weight:600}
 .seg.sm button{padding:6px 10px;font-size:13px}
@@ -193,9 +205,9 @@ body.menu #drawer{transform:none}
         <div class="suf big-in"><input id="vol" data-k="vol" type="number" inputmode="decimal" min="1"><span>ml</span></div>
         <div class="chips" id="presets"></div>
       </div>
-      <div class="field inline">
-        <label for="n">¿Cuántas velas?</label>
-        <div class="step"><button type="button" data-step="-1" aria-label="Menos">−</button><input id="n" data-k="n" type="number" inputmode="numeric" min="1"><button type="button" data-step="1" aria-label="Más">+</button></div>
+      <div class="field">
+        <label for="n">¿Cuántas velas vas a hacer?</label>
+        <div class="suf big-in"><input id="n" data-k="n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1" autocomplete="off"><span id="nUnit">velas</span></div>
       </div>
       <div class="field">
         <label for="ess">Esencia <button type="button" class="i" data-info="pct" aria-label="Ayuda">ⓘ</button></label>
@@ -204,9 +216,14 @@ body.menu #drawer{transform:none}
       </div>
       <div class="field">
         <label>Color <button type="button" class="i" data-info="color" aria-label="Ayuda">ⓘ</button></label>
-        <div class="seg" id="cmode"><button data-mode="one">Con color</button><button data-mode="none">Sin color</button><button data-mode="multi">Varios</button></div>
-        <div id="cmulti" hidden>
-          <div class="lhead"><span>Color</span><span>% de la vela</span><span>¿Tinte?</span><span></span></div>
+        <div class="seg" id="cmode"><button data-mode="none">Sin color</button><button data-mode="one">Un color</button><button data-mode="multi">Varios</button></div>
+        <div class="cpanel" id="cnone" hidden><p class="chint" style="margin:0">⚪ Sin colorante: la vela queda blanca o del color natural de la cera.</p></div>
+        <div class="cpanel" id="cone" hidden>
+          <div class="crow"><span class="dot" id="cdot"></span><input id="colorName" data-k="colorName" placeholder="¿Qué color? Rojo, azul…" maxlength="40" aria-label="Color"></div>
+          <p class="chint" id="cdrops"></p>
+        </div>
+        <div class="cpanel" id="cmulti" hidden>
+          <div class="lhead" style="margin-top:0"><span>Color</span><span>% de la vela</span><span>¿Tinte?</span><span></span></div>
           <div id="lrows"></div>
           <button class="btn sm" id="ladd">+ Añadir color</button>
           <p class="warn" id="lwarn" hidden></p>
@@ -256,9 +273,9 @@ body.menu #drawer{transform:none}
         <label for="price">Precio de venta por vela</label>
         <div class="suf"><input id="price" data-k="price" type="number" inputmode="decimal" step="0.01"><span>€</span></div>
       </div>
-      <div class="field inline">
-        <label for="n2">¿Cuántas velas?</label>
-        <div class="step"><button type="button" data-step="-1" aria-label="Menos">−</button><input id="n2" data-k="n" type="number" inputmode="numeric" min="1"><button type="button" data-step="1" aria-label="Más">+</button></div>
+      <div class="field">
+        <label for="n2">¿Cuántas velas vas a hacer?</label>
+        <div class="suf"><input id="n2" data-k="n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1" autocomplete="off"><span>velas</span></div>
       </div>
       <label class="chk"><input type="checkbox" id="pack" data-k="pack"> Incluir embalaje</label>
     </div>
@@ -325,7 +342,7 @@ const SET_GROUPS=[
   {title:"Fórmulas avanzadas",adv:true,fields:[["stear","Ácido esteárico (% de la cera)",0.5],["dens","Densidad de la esencia (g/ml)",0.01],["dpm","Gotas por ml",1]]}
 ];
 const LISTS=[["ess","Esencias","€/ml"],["con","Recipientes","€/ud"],["wick","Mechas","€/ud"],["pack","Embalaje","€/ud"]];
-const RF=["vol","per100","pct","ess","con","wick","price","pack","nodye","layers"]; // campos que guarda una receta
+const RF=["vol","per100","pct","ess","con","wick","price","pack","nodye","colorName","layers"]; // campos que guarda una receta
 
 function fresh(){
   const mk=a=>a.map(([name,price])=>({id:uid(),name,price}));
@@ -340,7 +357,7 @@ function fresh(){
 }
 function blankCur(d){
   const m=d.mat,s=d.set,first=l=>m[l][0]?m[l][0].id:"";
-  return {recipeId:null,vol:"100",n:"1",per100:String(s.per100),pct:String(s.pct),ess:first("ess"),con:first("con"),wick:first("wick"),price:String(s.price),pack:true,nodye:false,layers:[]};
+  return {recipeId:null,vol:"100",n:"1",per100:String(s.per100),pct:String(s.pct),ess:first("ess"),con:first("con"),wick:first("wick"),price:String(s.price),pack:true,nodye:false,colorName:"",layers:[]};
 }
 function load(){
   let d=null;
@@ -353,7 +370,9 @@ function load(){
   delete d.set.colMin;delete d.set.colMax; // fórmula antigua (% de la cera), daba demasiado colorante
   for(const [l] of LISTS)d.mat[l]=d.mat[l]||[];
   d.recipes=d.recipes||[];
+  const firstV7=d.cur&&d.cur.v7===undefined;
   d.cur=Object.assign(blankCur(d),d.cur||{});
+  if(firstV7){d.cur.n="1";d.cur.v7=true} // antes se quedaba el último nº de velas (p. ej. 3)
   return d;
 }
 let DB=load();
@@ -395,7 +414,7 @@ function calc(c){
   const n=Math.max(parseInt(c.n)||1,1);
   return {V,per100,pct,wax,stear,esMl,esDr,dMin,dMax,lay,sumPct,multi:multi(c),ess,con,wick,parts,cost,price,gain,n,margin:price>0?gain/price:null};
 }
-const norm=(k,v)=>k==="layers"?JSON.stringify(v||[]):k==="nodye"?String(!!v):String(v);
+const norm=(k,v)=>k==="layers"?JSON.stringify(v||[]):k==="nodye"?String(!!v):k==="colorName"?String(v||""):String(v);
 const copyF=(k,v)=>k==="layers"?JSON.parse(JSON.stringify(v||[])):v;
 const isDirty=c=>{const r=c.recipeId&&recipe(c.recipeId);return !!r&&RF.some(k=>norm(k,r[k])!==norm(k,c[k]))};
 const multi=c=>Array.isArray(c.layers)&&c.layers.length>=2;
@@ -491,7 +510,7 @@ const dotColor=(name,dye)=>{const n=(name||"").toLowerCase();for(const k in CMAP
 function renderLayers(){
   const c=cur(),m=multi(c),mode=m?"multi":c.nodye?"none":"one";
   document.querySelectorAll("#cmode button").forEach(b=>b.classList.toggle("on",b.dataset.mode===mode));
-  $("cmulti").hidden=!m;
+  $("cmulti").hidden=!m;$("cnone").hidden=mode!=="none";$("cone").hidden=mode!=="one";
   if(!m)return;
   $("lrows").innerHTML=c.layers.map((l,i)=>`<div class="lrow"><input data-ly="${i}" data-f="name" value="${esc(l.name)}" placeholder="Color" aria-label="Color"><div class="suf"><input data-ly="${i}" data-f="pct" type="number" inputmode="decimal" min="0" max="100" value="${esc(l.pct)}" aria-label="% de la vela" style="padding-right:30px"><span>%</span></div><label class="tog"><input type="checkbox" data-ly="${i}" data-f="dye"${l.dye?" checked":""}>Sí</label><button class="x" data-lydel="${i}" aria-label="Quitar">×</button></div>`).join("");
 }
@@ -516,18 +535,12 @@ function onField(e){
   const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;
   const c=cur();
   c[k]=el.type==="checkbox"?el.checked:el.value;
+  if(k==="n"){const v=el.value.replace(/\D/g,"").replace(/^0+/,"");if(v!==el.value)el.value=v;c.n=v} // solo números
   document.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{if(o!==el&&o.type!=="checkbox")o.value=c[k]});
   save();refresh();
 }
 document.addEventListener("input",onField);
 document.addEventListener("change",onField);
-// botones − / +
-document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-step]");if(!b)return;
-  const inp=b.parentNode.querySelector("input");
-  inp.value=Math.max(1,(parseInt(inp.value)||1)+ +b.dataset.step);
-  inp.dispatchEvent(new Event("input",{bubbles:true}));
-});
 const VOLS=[50,100,150,200,250];
 $("presets").innerHTML=VOLS.map(v=>`<button class="chip" data-v="${v}">${v} ml</button>`).join("");
 $("presets").onclick=e=>{const v=e.target.dataset.v;if(v){cur().vol=v;$("vol").value=v;save();refresh()}};
@@ -554,6 +567,9 @@ function refresh(){
     $("rname").textContent=rec.name;
     const d=isDirty(c);$("rstate").textContent=d?"Cambios sin guardar":"Guardada";$("rstate").className=d?"dirty":"";
   }
+  $("nUnit").textContent=N===1?"vela":"velas";
+  $("cdot").style.background=dotColor(c.colorName,true);
+  $("cdrops").innerHTML=`🎨 Colorante: <b>${drops(r.dMin*N,r.dMax*N)}</b> ${drops(r.dMin*N,r.dMax*N)==="menos de 1"?"gota":"gotas"}${N>1?` para las ${N} velas`:""}`;
   document.querySelectorAll("#presets .chip").forEach(b=>b.classList.toggle("on",b.dataset.v===String(c.vol)));
   // qué necesitas
   $("qmode").hidden=N<2;
@@ -589,7 +605,7 @@ function refresh(){
   // gastos
   $("gsel").innerHTML=(rec?"":`<option value="">Vela actual (sin guardar)</option>`)+DB.recipes.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.id===c.recipeId&&isDirty(c)?" (con cambios)":""}</option>`).join("");
   $("gsel").value=rec?rec.id:"";
-  $("gsum").textContent=`${fN(r.V)} ml · ${r.ess.name} · ${r.con.name} · ${r.wick.name}`+(r.multi?` · ${colorsTxt(r)}`:"");
+  $("gsum").textContent=`${fN(r.V)} ml · ${r.ess.name} · ${r.con.name} · ${r.wick.name}`+(r.multi?` · ${colorsTxt(r)}`:c.nodye?" · sin color":c.colorName?` · ${c.colorName}`:"");
   $("breakdown").innerHTML=r.parts.map(p=>`<tr><td>${esc(p[0])}</td><td>${eur(p[1])}</td></tr>`).join("")+`<tr class="tot"><td>Total</td><td>${eur(r.cost)}</td></tr>`;
   const set=(id,v,cls)=>{const el=$(id);el.textContent=v;el.className=cls||""};
   const pn=v=>v>=0?"pos":"neg";
@@ -641,7 +657,7 @@ $("saveBtn").onclick=()=>{
 };
 function recipeText(rec,c){
   const r=calc(c);
-  let t=`🕯️ ${rec?rec.name:"Vela"}\n${fN(r.V)} ml · cera ${fN(r.per100)} g por 100 ml · esencia ${pctF(r.pct)}\n\nPor vela:\n• Cera de soja: ${fN(r.wax)} g\n• Ácido esteárico: ${fN(r.stear)} g\n• Esencia: ${fN(r.esMl)} ml (≈ ${Math.round(r.esDr)} gotas)`+(r.dMax>0?`\n• Colorante: ${drops(r.dMin,r.dMax)} gotas`:"")+`\n\n${r.ess.name} · ${r.con.name} · ${r.wick.name}`;
+  let t=`🕯️ ${rec?rec.name:"Vela"}\n${fN(r.V)} ml · cera ${fN(r.per100)} g por 100 ml · esencia ${pctF(r.pct)}\n\nPor vela:\n• Cera de soja: ${fN(r.wax)} g\n• Ácido esteárico: ${fN(r.stear)} g\n• Esencia: ${fN(r.esMl)} ml (≈ ${Math.round(r.esDr)} gotas)`+(r.dMax>0?`\n• Colorante${!r.multi&&c.colorName?` (${c.colorName})`:""}: ${drops(r.dMin,r.dMax)} gotas`:"\n• Sin colorante")+`\n\n${r.ess.name} · ${r.con.name} · ${r.wick.name}`;
   if(r.multi)t+=`\n\nPor colores (1 vela):`+r.lay.map(l=>`\n• ${l.name} (${pctF(l.fr*100)}): cera ${fN(l.wax)} g, esteárico ${fN(l.stear)} g, esencia ${fN(l.esMl)} ml, `+(l.dye?`colorante ${drops(l.dMin,l.dMax)} gotas`:"sin colorante")).join("");
   if(rec&&rec.notes)t+=`\n\nNotas: ${rec.notes}`;
   return t;
@@ -658,7 +674,7 @@ function renderRecipes(){
     const r=calc(Object.assign({},x,{n:1}));
     return `<div class="card rec${x.id===c.recipeId?" on":""}" data-use="${esc(x.id)}">
       <div class="top"><h3>${esc(x.name)}</h3><button class="x" data-share="${esc(x.id)}" aria-label="Compartir">↗</button><button class="x" data-del="${esc(x.id)}" aria-label="Borrar">🗑</button></div>
-      <p>${fN(r.V)} ml · ${esc(r.ess.name)} ${pctF(r.pct)}${r.multi?` · 🎨 ${esc(colorsTxt(r))}`:""}</p>
+      <p>${fN(r.V)} ml · ${esc(r.ess.name)} ${pctF(r.pct)}${r.multi?` · 🎨 ${esc(colorsTxt(r))}`:x.nodye?" · sin color":x.colorName?` · 🎨 ${esc(x.colorName)}`:""}</p>
       ${x.notes?`<p class="notes">${esc(x.notes)}</p>`:""}
       <span class="pill">Coste ${eur(r.cost)}</span><span class="pill">Precio ${eur(r.price)}</span><span class="pill ${r.gain>=0?"pos":"neg"}">${r.gain>=0?"+":""}${eur(r.gain)}</span>
     </div>`}).join("")+`<p class="note" style="text-align:center">Toca una receta para abrirla en la calculadora.</p>`;
@@ -734,7 +750,7 @@ function renderSet(){
     <p class="note" style="margin-top:0">La calculadora se actualiza sola: al abrir la app busca la versión nueva y te avisa cuando está lista.</p>
     ${window.Android&&Android.checkUpdate?`<div class="row" style="margin-top:12px"><button class="btn" id="bUpd">🔄 Buscar ahora</button></div>`:""}
   </div>
-  <p class="note" style="text-align:center">Calculadora de velas · versión ${WEB_VERSION}</p>`;
+  <p class="note" style="text-align:center">Calculadora de velas · versión 1.${WEB_VERSION}</p>`;
   $("s-set").innerHTML=h;
   if($("bUpd"))$("bUpd").onclick=()=>{toast("Buscando…");Android.checkUpdate()};
   $("bExp").onclick=()=>share(JSON.stringify({app:"calculadora-velas",version:1,fecha:new Date().toISOString(),mat:DB.mat,set:DB.set,recipes:DB.recipes}),"Copia de seguridad de velas");
