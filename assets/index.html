@@ -37,6 +37,8 @@ tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .big b{font-size:24px;font-variant-numeric:tabular-nums}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.warn{font-size:14px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fdecea;color:#8a2a1f}
+@media(prefers-color-scheme:dark){.warn{background:#3d1d18;color:#ffb4a8}}
 .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px;color:var(--ink)}
 .chk input{width:auto;margin:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:11px 16px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
@@ -144,6 +146,7 @@ body.menu #drawer{transform:none}
         <tbody id="qty"></tbody>
       </table>
       <p class="note" id="qnote"></p>
+      <p class="warn" id="cwarn" hidden></p>
     </div>
 
     <div class="row" style="margin-bottom:14px">
@@ -222,14 +225,15 @@ const eur=x=>x.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
 const pctF=x=>x.toLocaleString("es-ES",{maximumFractionDigits:1})+" %";
 
 /* ---------- Datos ---------- */
-const DEF_SET={stear:5,dens:0.9,dpm:20,colMin:0.4,colMax:0.6,per100:80,pct:10,pctMax:15,margin:60,price:9.99};
+const DEF_SET={stear:5,dens:0.9,dpm:20,colMinD:0.5,colMaxD:2,colLimit:2.5,per100:80,pct:10,pctMax:15,margin:60,price:9.99};
 const SET_FIELDS=[
   ["Fórmulas"],
   ["stear","Ácido esteárico (% del peso de cera)",0.5],
   ["dens","Densidad de la esencia (g/ml)",0.01],
   ["dpm","Gotas por ml",1],
-  ["colMin","Colorante mínimo (% de la cera)",0.1],
-  ["colMax","Colorante máximo (% de la cera)",0.1],
+  ["colMinD","Colorante mínimo (gotas por 100 g de cera)",0.1],
+  ["colMaxD","Colorante máximo (gotas por 100 g de cera)",0.1],
+  ["colLimit","Aviso si el colorante pasa de (gotas por 100 g)",0.1],
   ["pctMax","Esencia máxima permitida (%)",0.5],
   ["Valores por defecto de una vela nueva"],
   ["per100","Cera por cada 100 ml (g)",1],
@@ -261,6 +265,7 @@ function load(){
   try{d=JSON.parse(localStorage.getItem(LS))}catch(e){}
   if(!d||!d.mat)d=fresh();
   d.set=Object.assign({},DEF_SET,d.set||{});
+  delete d.set.colMin;delete d.set.colMax; // fórmula antigua (% de la cera), daba demasiado colorante
   for(const [l] of LISTS)d.mat[l]=d.mat[l]||[];
   d.recipes=d.recipes||[];
   d.cur=Object.assign(blankCur(d),d.cur||{});
@@ -281,7 +286,7 @@ function calc(c){
   const stear=wax*S.stear/100;
   const pct=clamp(num(c.pct,S.pct),0,S.pctMax);
   const esG=wax*pct/100, esMl=esG/S.dens, esDr=esMl*S.dpm;
-  const dMin=wax*S.colMin/100*S.dpm, dMax=wax*S.colMax/100*S.dpm;
+  const dMin=wax/100*S.colMinD, dMax=wax/100*S.colMaxD;
   const ess=find("ess",c.ess),con=find("con",c.con),wick=find("wick",c.wick);
   const packT=M.pack.reduce((a,p)=>a+num(p.price,0),0);
   const parts=[
@@ -394,7 +399,10 @@ function refresh(){
   h+=`<tr><td>Colorante (gotas)</td><td>${f1(r.dMin)}–${f1(r.dMax)}</td><td>${f1(r.dMin*N)}–${f1(r.dMax*N)}</td></tr>`;
   $("qty").innerHTML=h;
   $("thn").textContent=N>1?"Total ("+N+")":"Total";
-  $("qnote").textContent=`Colorante: de mínimo a máximo (gotas). Gotas de esencia calculadas a ${f1(DB.set.dpm)} por ml: si tu cuentagotas las hace más pequeñas, fíate más de los ml.`+(num(c.pct,0)>DB.set.pctMax?` La esencia está limitada al ${pctF(DB.set.pctMax)} (cámbialo en Ajustes).`:"");
+  const S=DB.set;
+  $("cwarn").hidden=!(S.colMaxD>S.colLimit);
+  $("cwarn").textContent=`⚠️ El colorante máximo (${f1(S.colMaxD)} gotas por 100 g) pasa del límite de ${f1(S.colLimit)}. Demasiado colorante puede obstruir la mecha: la llama se hace pequeña, hace humo o se apaga. Bájalo en Ajustes.`;
+  $("qnote").textContent=`Colorante: de mínimo a máximo, en gotas de colorante líquido para velas (${f1(S.colMinD)}–${f1(S.colMaxD)} gotas por cada 100 g de cera). Con soja salen tonos más pastel: no intentes oscurecerla añadiendo mucho más. Usa colorante específico para velas: los pigmentos, las ceras de colores o el colorante alimentario o de jabón pueden obstruir la mecha.`+` Gotas de esencia calculadas a ${f1(S.dpm)} por ml: si tu cuentagotas las hace más pequeñas, fíate más de los ml.`+(num(c.pct,0)>DB.set.pctMax?` La esencia está limitada al ${pctF(DB.set.pctMax)} (cámbialo en Ajustes).`:"");
   $("miniCost").innerHTML=`Coste <b>${eur(r.cost)}</b> · Ganancia <b class="${r.gain>=0?"pos":"neg"}">${eur(r.gain)}</b> por vela`;
   // gastos
   $("gsel").innerHTML=(rec?"":`<option value="">Vela actual (sin guardar)</option>`)+DB.recipes.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.id===c.recipeId&&isDirty(c)?" (con cambios)":""}</option>`).join("");
@@ -532,7 +540,7 @@ function renderSet(){
   <div class="card"><h2>Restablecer</h2>
     <div class="row"><button class="btn" id="bDefSet">Fórmulas por defecto</button><button class="btn dan" id="bReset">Borrar todos los datos</button></div>
   </div>
-  <p class="note" style="text-align:center">Calculadora de velas · versión 1.2</p>`;
+  <p class="note" style="text-align:center">Calculadora de velas · versión 1.3</p>`;
   $("s-set").innerHTML=h;
   $("bExp").onclick=()=>share(JSON.stringify({app:"calculadora-velas",version:1,fecha:new Date().toISOString(),mat:DB.mat,set:DB.set,recipes:DB.recipes}),"Copia de seguridad de velas");
   $("bImp").onclick=()=>{
@@ -553,6 +561,8 @@ $("s-set").addEventListener("change",e=>{
   const v=num(e.target.value,NaN);
   if(!isFinite(v)||v<0||(k==="dens"&&v<=0)){e.target.value=DB.set[k];toast("Valor no válido");return}
   DB.set[k]=v;save();
+  if((k==="colMaxD"||k==="colLimit")&&DB.set.colMaxD>DB.set.colLimit)toast("⚠️ Colorante por encima del límite");
+  if((k==="colMinD"||k==="colMaxD")&&DB.set.colMinD>DB.set.colMaxD)toast("El mínimo de colorante es mayor que el máximo");
 });
 
 /* ---------- Inicio ---------- */
