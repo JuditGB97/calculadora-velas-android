@@ -2,23 +2,29 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
 <style>
-:root{--bg:#faf5ec;--ink:#2b2420;--mute:#7a6e60;--card:#fff;--line:#eadfce;--acc:#b9642c;--ok:#2f7a5b}
-@media(prefers-color-scheme:dark){:root{--bg:#18140f;--ink:#f4ecdf;--mute:#a99d8b;--card:#231e17;--line:#3a3328;--acc:#e08a4f;--ok:#5fc19a}}
-*{box-sizing:border-box}
+:root{--bg:#faf5ec;--ink:#2b2420;--mute:#7a6e60;--card:#fff;--line:#eadfce;--acc:#b9642c;--acc2:#f6e7d8;--ok:#2f7a5b;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#18140f;--ink:#f4ecdf;--mute:#a99d8b;--card:#231e17;--line:#3a3328;--acc:#e08a4f;--acc2:#3a2a1d;--ok:#5fc19a;--bad:#ef6f5e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.02em}
-.sub{color:var(--mute);margin:0 0 16px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;background:#b9642c;color:#fff;padding:8px 10px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+header h1{font-size:19px;margin:0;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:transparent;border:0;color:inherit;font-size:24px;width:44px;height:44px;border-radius:12px;cursor:pointer;line-height:1}
+.ib:active{background:rgba(255,255,255,.18)}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+section[hidden]{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
-input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;min-width:0}
+.grid+.grid{margin-top:12px}
 .full{grid-column:1/-1}
-.chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;min-width:0}
+textarea{resize:vertical;min-height:80px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+.chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
 table{width:100%;border-collapse:collapse}
 td{padding:9px 0;border-bottom:1px solid var(--line)}
@@ -26,115 +32,532 @@ tr:last-child td{border-bottom:0}
 td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
 th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding-bottom:6px}
 th:first-child{text-align:left}
-.big{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0}
-.big b{font-size:26px}
-.pos{color:var(--ok)}.neg{color:#c0392b}
+tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+.big{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;gap:12px}
+.big b{font-size:24px;font-variant-numeric:tabular-nums}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
-.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px}
-.chk input{width:auto}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px;color:var(--ink)}
+.chk input{width:auto;margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:11px 16px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.dan{color:var(--bad)}
+.btn.sm{padding:7px 12px;font-size:14px}
+.btn.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.btn{flex:1}
+.banner{display:flex;align-items:center;gap:10px;background:var(--acc2);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.banner div{flex:1;min-width:0}
+.banner b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.banner small{color:var(--mute)}
+.banner small.dirty{color:var(--acc);font-weight:600}
+.link{display:flex;align-items:center;gap:10px;cursor:pointer}
+.link div{flex:1}
+.link .arr{font-size:22px;color:var(--mute)}
+.rec h3{margin:0 0 4px;font-size:17px}
+.rec p{margin:2px 0;font-size:14px;color:var(--mute)}
+.rec .row{margin-top:12px}
+.rec.on{border-color:var(--acc)}
+.empty{text-align:center;color:var(--mute);padding:28px 12px}
+.empty b{display:block;font-size:40px;margin-bottom:8px}
+.mrow{display:grid;grid-template-columns:1fr 96px 40px;gap:8px;margin-bottom:8px;align-items:center}
+.mhead{display:grid;grid-template-columns:1fr 96px 40px;gap:8px;font-size:12px;color:var(--mute);margin-bottom:6px}
+.x{border:0;background:transparent;color:var(--mute);font-size:22px;height:40px;border-radius:10px;cursor:pointer}
+.x:active{background:var(--line)}
+/* menú lateral */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#drawer{position:fixed;top:0;bottom:0;left:0;width:min(290px,82vw);background:var(--card);z-index:10;transform:translateX(-102%);transition:transform .22s ease;display:flex;flex-direction:column;box-shadow:2px 0 16px rgba(0,0,0,.2)}
+body.menu #scrim{opacity:1;pointer-events:auto}
+body.menu #drawer{transform:none}
+#drawer .top{background:#b9642c;color:#fff;padding:28px 20px 18px}
+#drawer .top b{font-size:20px;display:block}
+#drawer .top small{opacity:.85}
+#drawer nav{padding:8px}
+#drawer nav button{display:flex;width:100%;align-items:center;gap:14px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;padding:13px 14px;border-radius:12px;cursor:pointer;text-align:left}
+#drawer nav button span{font-size:20px;width:26px;text-align:center}
+#drawer nav button.on{background:var(--acc2);color:var(--acc);font-weight:600}
+/* ventanas */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+#modal.open{display:flex}
+#modal .sheet{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+#modal h3{margin:0 0 12px;font-size:18px}
+#modal .row{margin-top:16px}
+#modal .field{margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#2b2420;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:30;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
+<header>
+  <button class="ib" id="menuBtn" aria-label="Menú">☰</button>
+  <h1 id="title">Calculadora</h1>
+</header>
+
+<div id="scrim"></div>
+<aside id="drawer">
+  <div class="top"><b>🕯️ Calculadora de velas</b><small>Recetas, gastos y materiales</small></div>
+  <nav id="nav">
+    <button data-go="calc"><span>🧮</span>Calculadora</button>
+    <button data-go="recipes"><span>📖</span>Recetas</button>
+    <button data-go="costs"><span>💶</span>Gastos y beneficios</button>
+    <button data-go="mat"><span>🧺</span>Materiales</button>
+    <button data-go="set"><span>⚙️</span>Ajustes</button>
+  </nav>
+</aside>
+
 <main>
-  <h1>🕯️ Calculadora de velas</h1>
-  <p class="sub">Cantidades exactas y coste, con tus mismas fórmulas.</p>
+  <!-- CALCULADORA -->
+  <section id="s-calc">
+    <div class="banner" id="rbanner" hidden>
+      <div><small>Receta</small><b id="rname"></b><small id="rstate"></small></div>
+      <button class="btn sm" id="rnew">Nueva</button>
+    </div>
 
-  <div class="card">
-    <h2>Tu vela</h2>
-    <div class="grid">
-      <div>
-        <label for="vol">Volumen que rellenas (ml)</label>
-        <input id="vol" type="number" inputmode="decimal" value="100" min="1">
+    <div class="card">
+      <h2>Tu vela</h2>
+      <div class="grid">
+        <div><label for="vol">Volumen que rellenas (ml)</label><input id="vol" data-k="vol" type="number" inputmode="decimal" min="1"></div>
+        <div><label for="n">Nº de velas</label><input id="n" data-k="n" type="number" inputmode="numeric" min="1"></div>
       </div>
-      <div>
-        <label for="n">Nº de velas</label>
-        <input id="n" type="number" inputmode="numeric" value="1" min="1">
+      <div class="grid">
+        <div><label for="per100">Cera por cada 100 ml (g)</label><input id="per100" data-k="per100" type="number" inputmode="decimal" min="20" max="100"></div>
+        <div><label for="pct">Esencia (% del peso de cera)</label><input id="pct" data-k="pct" type="number" inputmode="decimal" min="1" step="0.5"></div>
+      </div>
+      <div class="chips" id="presets"></div>
+      <p class="note">Pon los ml que realmente rellenas, no la capacidad del recipiente. La cera pesa menos que el agua (unos 0,9 g/ml), por eso 100 ml son unos 80 g y no 100. Ajusta este número a lo que te funciona de verdad: el esteárico, la esencia y el colorante se calculan a partir de él.</p>
+      <p class="note">Esencia: con cera de soja se suele usar entre un 8 y un 10 %. Comprueba el máximo que indica tu proveedor para cada esencia.</p>
+    </div>
+
+    <div class="card">
+      <h2>Esencia, recipiente y mecha</h2>
+      <div class="grid">
+        <div class="full"><label for="ess">Esencia</label><select id="ess" data-k="ess"></select></div>
+        <div><label for="con">Recipiente</label><select id="con" data-k="con"></select></div>
+        <div><label for="wick">Mecha</label><select id="wick" data-k="wick"></select></div>
       </div>
     </div>
-    <div class="grid" style="margin-top:12px">
-      <div><label for="fill">Cera por cada 100 ml (g)</label><input id="fill" type="number" inputmode="decimal" value="80" min="20" max="100"></div>
-      <div><label for="pct">Esencia (% del peso de cera)</label><input id="pct" type="number" inputmode="decimal" value="10" min="1" max="15" step="0.5"></div>
-    </div>
-    <p class="note">Pon los ml que realmente rellenas, no la capacidad del recipiente. La cera pesa menos que el agua (unos 0,9 g/ml), por eso 100 ml son unos 80 g y no 100. Ajusta este número a lo que te funciona de verdad: el esteárico, la esencia y el colorante se calculan a partir de él.</p>
-    <p class="note">Esencia: con cera de soja se suele usar entre un 8 y un 10 %. Comprueba el máximo que indica tu proveedor para cada esencia.</p>
-    <div class="chips" id="presets"></div>
-  </div>
 
-  <div class="card">
-    <h2>Cantidades</h2>
-    <table>
-      <tr><th></th><th>1 vela</th><th id="thn">Total</th></tr>
-      <tbody id="qty"></tbody>
-    </table>
-    <p class="note">Colorante: de mínimo a máximo (gotas). Gotas de esencia calculadas a 20 por ml: si tu cuentagotas las hace más pequeñas, fíate más de los ml.</p>
-  </div>
+    <div class="card">
+      <h2>Cantidades</h2>
+      <table>
+        <tr><th></th><th>1 vela</th><th id="thn">Total</th></tr>
+        <tbody id="qty"></tbody>
+      </table>
+      <p class="note" id="qnote"></p>
+    </div>
 
-  <div class="card">
-    <h2>Coste y ganancia (opcional)</h2>
-    <div class="grid">
-      <div class="full"><label for="ess">Esencia</label><select id="ess"></select></div>
-      <div><label for="con">Recipiente</label><select id="con"></select></div>
-      <div><label for="wick">Mecha</label><select id="wick"></select></div>
-      <div class="full"><label for="price">Precio de venta por vela (€)</label><input id="price" type="number" inputmode="decimal" value="9.99" step="0.01"></div>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn pri" id="saveBtn">💾 Guardar receta</button>
+      <button class="btn" id="shareBtn">↗ Compartir</button>
     </div>
-    <label class="chk"><input type="checkbox" id="pack" checked> Incluir embalaje (caja, papeles y bolsa)</label>
-    <div style="margin-top:14px">
-      <div class="big"><span>Coste por vela</span><b id="cost"></b></div>
-      <div class="big"><span>Ganancia por vela</span><b id="gain"></b></div>
-      <div class="big"><span id="gl">Ganancia total</span><b id="gaint"></b></div>
+
+    <div class="card link" data-go="costs">
+      <div><h2 style="margin:0 0 4px">Gastos y beneficios</h2><span id="miniCost"></span></div>
+      <span class="arr">›</span>
     </div>
-    <p class="note">Precios tomados de tu hoja "Materiales". Los gastos de envío no están incluidos.</p>
-  </div>
+  </section>
+
+  <!-- RECETAS -->
+  <section id="s-recipes" hidden>
+    <div class="card" style="padding:12px"><input id="rsearch" type="search" placeholder="Buscar receta, esencia, nota…"></div>
+    <div id="rlist"></div>
+  </section>
+
+  <!-- GASTOS Y BENEFICIOS -->
+  <section id="s-costs" hidden>
+    <div class="card">
+      <h2>Vela</h2>
+      <select id="gsel"></select>
+      <p class="note" id="gsum"></p>
+      <button class="btn sm" data-go="calc" style="margin-top:10px">Cambiar en la calculadora</button>
+    </div>
+    <div class="card">
+      <h2>Venta</h2>
+      <div class="grid">
+        <div><label for="price">Precio de venta por vela (€)</label><input id="price" data-k="price" type="number" inputmode="decimal" step="0.01"></div>
+        <div><label for="n2">Nº de velas</label><input id="n2" data-k="n" type="number" inputmode="numeric" min="1"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="pack" data-k="pack"> Incluir embalaje</label>
+    </div>
+    <div class="card">
+      <h2>Desglose del coste de 1 vela</h2>
+      <table><tbody id="breakdown"></tbody></table>
+      <p class="note">Precios de tu lista de Materiales. Los gastos de envío no están incluidos.</p>
+    </div>
+    <div class="card">
+      <h2>Por vela</h2>
+      <div class="big"><span>Coste</span><b id="cost"></b></div>
+      <div class="big"><span>Ganancia</span><b id="gain"></b></div>
+      <div class="big"><span>Margen</span><b id="margin"></b></div>
+      <p class="note" id="suggest"></p>
+    </div>
+    <div class="card" id="totCard">
+      <h2 id="totTitle">Total</h2>
+      <div class="big"><span>Coste</span><b id="costT"></b></div>
+      <div class="big"><span>Ingresos</span><b id="incT"></b></div>
+      <div class="big"><span>Ganancia</span><b id="gainT"></b></div>
+    </div>
+  </section>
+
+  <!-- MATERIALES -->
+  <section id="s-mat" hidden></section>
+
+  <!-- AJUSTES -->
+  <section id="s-set" hidden></section>
 </main>
 
+<div id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+
 <script>
-const ESS=[["Esencia General",0.12],["Esencia Chocolate",0.0958],["Esencia Vainilla",0.0752],["Esencia Biscuit",0.1366],["Esencia Galleta María",0.1504],["Esencia Café",0.0875],["Esencia Abrazo Caramelo",0.114],["Esencia Coco",0.076],["Esencia Wild Berry Cheesecake",0.0998],["Esencia Naranja",0.0625],["Esencia Jazmín",0.1025],["Esencia Limón",0.075],["Esencia Tiramisú",0.1302]];
-const CON=[["Tarro 100 ml",1.3],["Vaso cristal 150 ml",0.8125],["Cáscara de coco",4.05],["Sin recipiente",0]];
-const WICK=[["Mecha estándar",0.01],["Mecha gorda",0.05],["Mecha madera",0.0417]];
-const P={wax:0.01389,stear:0.019,drop:0.005833,pack:0.2708+0.125+0.059+0.0295};
+"use strict";
 const $=id=>document.getElementById(id);
+const LS="velas.datos.v1";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=(v,d)=>{const x=parseFloat(v);return isFinite(x)?x:d};
+const clamp=(x,a,b)=>Math.min(Math.max(x,a),b);
 const f1=x=>x.toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1});
 const eur=x=>x.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
-function fill(id,arr){$(id).innerHTML=arr.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join("")}
-fill("ess",ESS);fill("con",CON);fill("wick",WICK);
-$("presets").innerHTML=[50,100,150,200,250].map(v=>`<button class="chip" data-v="${v}">${v} ml</button>`).join("");
-$("presets").onclick=e=>{const v=e.target.dataset.v;if(v){$("vol").value=v;calc()}};
+const pctF=x=>x.toLocaleString("es-ES",{maximumFractionDigits:1})+" %";
 
-function calc(){
-  const V=Math.max(parseFloat($("vol").value)||0,0);
-  const N=Math.max(parseInt($("n").value)||1,1);
-  // Fórmulas de tu hoja "Calculadora"
-  const per100=Math.max(parseFloat($("fill").value)||80,1);
+/* ---------- Datos ---------- */
+const DEF_SET={stear:5,dens:0.9,dpm:20,colMin:0.4,colMax:0.6,per100:80,pct:10,pctMax:15,margin:60,price:9.99};
+const SET_FIELDS=[
+  ["Fórmulas"],
+  ["stear","Ácido esteárico (% del peso de cera)",0.5],
+  ["dens","Densidad de la esencia (g/ml)",0.01],
+  ["dpm","Gotas por ml",1],
+  ["colMin","Colorante mínimo (% de la cera)",0.1],
+  ["colMax","Colorante máximo (% de la cera)",0.1],
+  ["pctMax","Esencia máxima permitida (%)",0.5],
+  ["Valores por defecto de una vela nueva"],
+  ["per100","Cera por cada 100 ml (g)",1],
+  ["pct","Esencia (%)",0.5],
+  ["price","Precio de venta (€)",0.01],
+  ["Gastos"],
+  ["margin","Margen que quieres ganar (%)",1]
+];
+const LISTS=[["ess","Esencias","€/ml"],["con","Recipientes","€/ud"],["wick","Mechas","€/ud"],["pack","Embalaje","€/ud"]];
+const RF=["vol","per100","pct","ess","con","wick","price","pack"]; // campos que guarda una receta
+
+function fresh(){
+  const mk=a=>a.map(([name,price])=>({id:uid(),name,price}));
+  return {
+    mat:{wax:13.89,stear:19,drop:0.005833,
+      ess:mk([["Esencia General",0.12],["Esencia Chocolate",0.0958],["Esencia Vainilla",0.0752],["Esencia Biscuit",0.1366],["Esencia Galleta María",0.1504],["Esencia Café",0.0875],["Esencia Abrazo Caramelo",0.114],["Esencia Coco",0.076],["Esencia Wild Berry Cheesecake",0.0998],["Esencia Naranja",0.0625],["Esencia Jazmín",0.1025],["Esencia Limón",0.075],["Esencia Tiramisú",0.1302]]),
+      con:mk([["Tarro 100 ml",1.3],["Vaso cristal 150 ml",0.8125],["Cáscara de coco",4.05],["Sin recipiente",0]]),
+      wick:mk([["Mecha estándar",0.01],["Mecha gorda",0.05],["Mecha madera",0.0417]]),
+      pack:mk([["Caja",0.2708],["Papel 1",0.125],["Papel 2",0.059],["Bolsa",0.0295]])},
+    set:{},recipes:[],cur:null
+  };
+}
+function blankCur(d){
+  const m=d.mat,s=d.set,first=l=>m[l][0]?m[l][0].id:"";
+  return {recipeId:null,vol:"100",n:"1",per100:String(s.per100),pct:String(s.pct),ess:first("ess"),con:first("con"),wick:first("wick"),price:String(s.price),pack:true};
+}
+function load(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(LS))}catch(e){}
+  if(!d||!d.mat)d=fresh();
+  d.set=Object.assign({},DEF_SET,d.set||{});
+  for(const [l] of LISTS)d.mat[l]=d.mat[l]||[];
+  d.recipes=d.recipes||[];
+  d.cur=Object.assign(blankCur(d),d.cur||{});
+  return d;
+}
+let DB=load();
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){toast("No se pudo guardar")}};
+const cur=()=>DB.cur;
+const find=(l,id)=>DB.mat[l].find(x=>x.id===id)||{id,name:"(material borrado)",price:0,gone:true};
+const recipe=id=>DB.recipes.find(r=>r.id===id);
+
+/* ---------- Cálculos (fórmulas de tu hoja "Calculadora") ---------- */
+function calc(c){
+  const S=DB.set,M=DB.mat;
+  const V=Math.max(num(c.vol,0),0);
+  const per100=Math.max(num(c.per100,S.per100),1);
   const wax=V*per100/100;
-  const stear=wax*0.05;
-  const pct=Math.min(Math.max(parseFloat($("pct").value)||10,0),15);
-  const esG=wax*pct/100;
-  const esMl=esG/0.9; // la esencia pesa unos 0,9 g/ml
-  const esDr=esMl*20;
-  const dMin=wax*0.004*20, dMax=wax*0.006*20;
-
-  const rows=[
-    ["Cera de soja (g)",wax],
-    ["Ácido esteárico (g)",stear],
-    ["Esencia (ml)",esMl],
-    ["Esencia (gotas)",esDr]
+  const stear=wax*S.stear/100;
+  const pct=clamp(num(c.pct,S.pct),0,S.pctMax);
+  const esG=wax*pct/100, esMl=esG/S.dens, esDr=esMl*S.dpm;
+  const dMin=wax*S.colMin/100*S.dpm, dMax=wax*S.colMax/100*S.dpm;
+  const ess=find("ess",c.ess),con=find("con",c.con),wick=find("wick",c.wick);
+  const packT=M.pack.reduce((a,p)=>a+num(p.price,0),0);
+  const parts=[
+    ["Cera de soja",wax*M.wax/1000],
+    ["Ácido esteárico",stear*M.stear/1000],
+    [ess.name,esMl*num(ess.price,0)],
+    ["Colorante",(dMin+dMax)/2*M.drop],
+    [con.name,num(con.price,0)],
+    [wick.name,num(wick.price,0)]
   ];
-  let h=rows.map(r=>`<tr><td>${r[0]}</td><td>${f1(r[1])}</td><td>${f1(r[1]*N)}</td></tr>`).join("");
-  h+=`<tr><td>Colorante (gotas)</td><td>${f1(dMin)}–${f1(dMax)}</td><td>${f1(dMin*N)}–${f1(dMax*N)}</td></tr>`;
+  if(c.pack)parts.push(["Embalaje",packT]);
+  const cost=parts.reduce((a,p)=>a+p[1],0);
+  const price=num(c.price,0),gain=price-cost;
+  const n=Math.max(parseInt(c.n)||1,1);
+  return {V,per100,pct,wax,stear,esMl,esDr,dMin,dMax,ess,con,wick,parts,cost,price,gain,n,margin:price>0?gain/price:null};
+}
+const isDirty=c=>{const r=c.recipeId&&recipe(c.recipeId);return !!r&&RF.some(k=>String(r[k])!==String(c[k]))};
+
+/* ---------- Navegación ---------- */
+const TITLES={calc:"Calculadora",recipes:"Recetas",costs:"Gastos y beneficios",mat:"Materiales",set:"Ajustes"};
+let screen="calc";
+function go(s){
+  screen=s;
+  for(const k in TITLES)$("s-"+k).hidden=k!==s;
+  $("title").textContent=TITLES[s];
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===s));
+  closeMenu();
+  if(s==="recipes")renderRecipes();
+  if(s==="mat")renderMat();
+  if(s==="set")renderSet();
+  if(s==="calc"||s==="costs"){fillInputs();refresh()}
+  window.scrollTo(0,0);
+}
+const openMenu=()=>document.body.classList.add("menu");
+const closeMenu=()=>document.body.classList.remove("menu");
+$("menuBtn").onclick=openMenu;
+$("scrim").onclick=closeMenu;
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
+// Botón "atrás" de Android: lo llama MainActivity
+window.appBack=function(){
+  if($("modal").classList.contains("open")){closeModal();return true}
+  if(document.body.classList.contains("menu")){closeMenu();return true}
+  if(screen!=="calc"){go("calc");return true}
+  return false;
+};
+
+/* ---------- Ventanas y avisos ---------- */
+let modalDone=null;
+function modal(html){$("sheet").innerHTML=html;$("modal").classList.add("open")}
+function closeModal(){$("modal").classList.remove("open");if(modalDone){const f=modalDone;modalDone=null;f(false)}}
+$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+function ask(msg,ok,danger){
+  return new Promise(res=>{
+    modal(`<h3>${esc(msg)}</h3><div class="row"><button class="btn" id="mNo">Cancelar</button><button class="btn ${danger?"dan":"pri"}" id="mOk">${esc(ok||"Aceptar")}</button></div>`);
+    modalDone=res;
+    $("mNo").onclick=closeModal;
+    $("mOk").onclick=()=>{modalDone=null;$("modal").classList.remove("open");res(true)};
+  });
+}
+let tt;
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("show"),2000)}
+function share(text,title){
+  if(window.Android&&Android.share){Android.share(text,title||"Compartir");return}
+  modal(`<h3>${esc(title||"Compartir")}</h3><p class="note" style="margin-top:0">Copia este texto:</p><textarea readonly rows="10">${esc(text)}</textarea><div class="row"><button class="btn" id="mClose">Cerrar</button></div>`);
+  $("mClose").onclick=closeModal;
+}
+
+/* ---------- Calculadora y gastos ---------- */
+function options(id,l,sel){
+  const list=DB.mat[l];
+  let h=list.map(it=>`<option value="${esc(it.id)}">${esc(it.name)}</option>`).join("");
+  if(!list.some(x=>x.id===sel))h=`<option value="${esc(sel)}">(material borrado)</option>`+h;
+  $(id).innerHTML=h;$(id).value=sel;
+}
+function fillInputs(){
+  const c=cur();
+  options("ess","ess",c.ess);options("con","con",c.con);options("wick","wick",c.wick);
+  document.querySelectorAll("[data-k]").forEach(el=>{
+    const k=el.dataset.k;
+    if(el.type==="checkbox")el.checked=!!c[k];else if(el.tagName!=="SELECT")el.value=c[k];
+  });
+  $("pct").max=DB.set.pctMax;
+}
+function onField(e){
+  const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;
+  const c=cur();
+  c[k]=el.type==="checkbox"?el.checked:el.value;
+  document.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{if(o!==el&&o.type!=="checkbox")o.value=c[k]});
+  save();refresh();
+}
+document.addEventListener("input",onField);
+document.addEventListener("change",onField);
+
+$("presets").innerHTML=[50,100,150,200,250].map(v=>`<button class="chip" data-v="${v}">${v} ml</button>`).join("");
+$("presets").onclick=e=>{const v=e.target.dataset.v;if(v){cur().vol=v;$("vol").value=v;save();refresh()}};
+
+function refresh(){
+  const c=cur(),r=calc(c),N=r.n;
+  // cabecera de receta
+  const rec=c.recipeId&&recipe(c.recipeId);
+  if(c.recipeId&&!rec)c.recipeId=null;
+  $("rbanner").hidden=!rec;
+  if(rec){
+    $("rname").textContent=rec.name;
+    const d=isDirty(c);$("rstate").textContent=d?"Cambios sin guardar":"Guardada";$("rstate").className=d?"dirty":"";
+  }
+  // cantidades
+  const rows=[["Cera de soja (g)",r.wax],["Ácido esteárico (g)",r.stear],["Esencia (ml)",r.esMl],["Esencia (gotas)",r.esDr]];
+  let h=rows.map(x=>`<tr><td>${x[0]}</td><td>${f1(x[1])}</td><td>${f1(x[1]*N)}</td></tr>`).join("");
+  h+=`<tr><td>Colorante (gotas)</td><td>${f1(r.dMin)}–${f1(r.dMax)}</td><td>${f1(r.dMin*N)}–${f1(r.dMax*N)}</td></tr>`;
   $("qty").innerHTML=h;
   $("thn").textContent=N>1?"Total ("+N+")":"Total";
-
-  const cost=wax*P.wax+stear*P.stear+esMl*ESS[$("ess").value][1]
-    +((dMin+dMax)/2)*P.drop+CON[$("con").value][1]+WICK[$("wick").value][1]+($("pack").checked?P.pack:0);
-  const price=parseFloat($("price").value)||0;
-  const g=price-cost;
-  $("cost").textContent=eur(cost);
-  const gEl=$("gain");gEl.textContent=eur(g);gEl.className=g>=0?"pos":"neg";
-  $("gl").textContent=N>1?"Ganancia total ("+N+")":"Ganancia total";
-  const gt=$("gaint");gt.textContent=eur(g*N);gt.className=g>=0?"pos":"neg";
+  $("qnote").textContent=`Colorante: de mínimo a máximo (gotas). Gotas de esencia calculadas a ${f1(DB.set.dpm)} por ml: si tu cuentagotas las hace más pequeñas, fíate más de los ml.`+(num(c.pct,0)>DB.set.pctMax?` La esencia está limitada al ${pctF(DB.set.pctMax)} (cámbialo en Ajustes).`:"");
+  $("miniCost").innerHTML=`Coste <b>${eur(r.cost)}</b> · Ganancia <b class="${r.gain>=0?"pos":"neg"}">${eur(r.gain)}</b> por vela`;
+  // gastos
+  $("gsel").innerHTML=(rec?"":`<option value="">Vela actual (sin guardar)</option>`)+DB.recipes.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.id===c.recipeId&&isDirty(c)?" (con cambios)":""}</option>`).join("");
+  $("gsel").value=rec?rec.id:"";
+  $("gsum").textContent=`${f1(r.V)} ml · ${r.ess.name} · ${r.con.name} · ${r.wick.name}`;
+  $("breakdown").innerHTML=r.parts.map(p=>`<tr><td>${esc(p[0])}</td><td>${eur(p[1])}</td></tr>`).join("")+`<tr class="tot"><td>Total</td><td>${eur(r.cost)}</td></tr>`;
+  const set=(id,v,cls)=>{const el=$(id);el.textContent=v;el.className=cls||""};
+  const pn=v=>v>=0?"pos":"neg";
+  set("cost",eur(r.cost));
+  set("gain",eur(r.gain),pn(r.gain));
+  set("margin",r.margin==null?"—":pctF(r.margin*100),r.margin==null?"":pn(r.margin));
+  const m=DB.set.margin/100;
+  $("suggest").textContent=m<1?`Para ganar un ${pctF(DB.set.margin)} del precio, vende cada vela a ${eur(r.cost/(1-m))} o más.`:"";
+  $("totCard").hidden=N<2;
+  $("totTitle").textContent=`Total (${N} velas)`;
+  set("costT",eur(r.cost*N));set("incT",eur(r.price*N));set("gainT",eur(r.gain*N),pn(r.gain));
 }
-["vol","fill","pct","n","ess","con","wick","price","pack"].forEach(id=>$(id).addEventListener("input",calc));
-calc();
+
+$("gsel").onchange=e=>{const r=recipe(e.target.value);if(r)useRecipe(r,true);else refresh()};
+
+/* ---------- Recetas ---------- */
+async function useRecipe(r,stay){
+  const c=cur();
+  if(isDirty(c)&&c.recipeId!==r.id&&!await ask(`"${recipe(c.recipeId).name}" tiene cambios sin guardar. ¿Descartarlos?`,"Descartar",true)){refresh();return}
+  Object.assign(c,{recipeId:r.id});RF.forEach(k=>c[k]=r[k]);
+  save();
+  if(stay){fillInputs();refresh()}else go("calc");
+  toast("Receta cargada");
+}
+$("rnew").onclick=async()=>{
+  const c=cur();
+  if(isDirty(c)&&!await ask("Hay cambios sin guardar en esta receta. ¿Empezar una vela nueva igualmente?","Empezar nueva",true))return;
+  DB.cur=Object.assign(blankCur(DB),{n:c.n});save();fillInputs();refresh();
+};
+$("saveBtn").onclick=()=>{
+  const c=cur(),rec=c.recipeId&&recipe(c.recipeId),r=calc(c);
+  const name=rec?rec.name:`${r.ess.name.replace(/^Esencia\s+/i,"")} ${f1(r.V).replace(",0","")} ml`;
+  modal(`<h3>${rec?"Guardar receta":"Nueva receta"}</h3>
+    <div class="field"><label for="mName">Nombre</label><input id="mName" value="${esc(name)}" maxlength="80"></div>
+    <div class="field"><label for="mNotes">Notas (pruebas de quemado, temperatura de vertido…)</label><textarea id="mNotes" rows="4">${esc(rec?rec.notes:"")}</textarea></div>
+    <div class="row">${rec?`<button class="btn" id="mAsNew">Guardar como nueva</button><button class="btn pri" id="mSave">Guardar cambios</button>`:`<button class="btn" id="mNo">Cancelar</button><button class="btn pri" id="mSave">Guardar</button>`}</div>`);
+  const doSave=asNew=>{
+    const nm=$("mName").value.trim();if(!nm){$("mName").focus();return}
+    let x=!asNew&&rec;
+    if(!x){x={id:uid(),created:Date.now()};DB.recipes.unshift(x)}
+    x.name=nm;x.notes=$("mNotes").value.trim();x.updated=Date.now();
+    RF.forEach(k=>x[k]=c[k]);
+    c.recipeId=x.id;save();closeModal();refresh();toast("Receta guardada");
+  };
+  $("mSave").onclick=()=>doSave(false);
+  if(rec)$("mAsNew").onclick=()=>doSave(true);else $("mNo").onclick=closeModal;
+  if(!rec)setTimeout(()=>$("mName").select(),50);
+};
+function recipeText(rec,c){
+  const r=calc(c);
+  let t=`🕯️ ${rec?rec.name:"Vela"}\n${f1(r.V)} ml · cera ${f1(r.per100)} g por 100 ml · esencia ${pctF(r.pct)}\n\nPor vela:\n• Cera de soja: ${f1(r.wax)} g\n• Ácido esteárico: ${f1(r.stear)} g\n• Esencia: ${f1(r.esMl)} ml (${f1(r.esDr)} gotas)\n• Colorante: ${f1(r.dMin)}–${f1(r.dMax)} gotas\n\n${r.ess.name} · ${r.con.name} · ${r.wick.name}`;
+  if(rec&&rec.notes)t+=`\n\nNotas: ${rec.notes}`;
+  return t;
+}
+$("shareBtn").onclick=()=>{const c=cur();share(recipeText(c.recipeId&&recipe(c.recipeId),c),"Compartir receta")};
+$("rsearch").oninput=()=>renderRecipes();
+function renderRecipes(){
+  const q=$("rsearch").value.trim().toLowerCase(),c=cur();
+  const list=DB.recipes.filter(x=>!q||[x.name,x.notes,find("ess",x.ess).name,find("con",x.con).name].join(" ").toLowerCase().includes(q));
+  if(!DB.recipes.length){$("rlist").innerHTML=`<div class="card empty"><b>📖</b>Aún no tienes recetas.<br>Ajusta una vela en la Calculadora y pulsa <b style="display:inline;font-size:inherit">Guardar receta</b>.<div style="margin-top:16px"><button class="btn pri" data-go="calc">Ir a la calculadora</button></div></div>`;return}
+  if(!list.length){$("rlist").innerHTML=`<div class="card empty">Ninguna receta coincide con “${esc(q)}”.</div>`;return}
+  $("rlist").innerHTML=list.map(x=>{
+    const r=calc(Object.assign({},x,{n:1}));
+    return `<div class="card rec${x.id===c.recipeId?" on":""}">
+      <h3>${esc(x.name)}</h3>
+      <p>${f1(r.V)} ml · cera ${f1(r.per100)} g/100 ml · esencia ${pctF(r.pct)}</p>
+      <p>${esc(r.ess.name)} · ${esc(r.con.name)} · ${esc(r.wick.name)}</p>
+      <p>Coste ${eur(r.cost)} · Precio ${eur(r.price)} · <span class="${r.gain>=0?"pos":"neg"}">Ganancia ${eur(r.gain)}</span></p>
+      ${x.notes?`<p style="color:var(--ink);white-space:pre-wrap;margin-top:8px">${esc(x.notes)}</p>`:""}
+      <div class="row"><button class="btn sm pri" data-use="${esc(x.id)}">Usar</button><button class="btn sm" data-share="${esc(x.id)}">Compartir</button><button class="btn sm dan" data-del="${esc(x.id)}">Borrar</button></div>
+    </div>`}).join("");
+}
+$("rlist").onclick=async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const id=b.dataset.use||b.dataset.share||b.dataset.del,x=recipe(id);if(!x)return;
+  if(b.dataset.use)useRecipe(x);
+  if(b.dataset.share)share(recipeText(x,Object.assign({},x,{n:1})),"Compartir receta");
+  if(b.dataset.del&&await ask(`¿Borrar la receta "${x.name}"?`,"Borrar",true)){
+    DB.recipes=DB.recipes.filter(r=>r.id!==id);
+    if(cur().recipeId===id)cur().recipeId=null;
+    save();renderRecipes();toast("Receta borrada");
+  }
+};
+
+/* ---------- Materiales ---------- */
+function renderMat(){
+  const M=DB.mat;
+  const basic=(k,l,st)=>`<div${k==="drop"?' class="full"':""}><label for="b-${k}">${l}</label><input id="b-${k}" data-b="${k}" type="number" inputmode="decimal" step="${st}" value="${esc(M[k])}"></div>`;
+  let h=`<div class="card"><h2>Básicos</h2><div class="grid">${basic("wax","Cera de soja (€/kg)",0.01)}${basic("stear","Ácido esteárico (€/kg)",0.01)}${basic("drop","Colorante (€ por gota)",0.0001)}</div></div>`;
+  for(const [l,t,u] of LISTS){
+    h+=`<div class="card"><h2>${t}</h2>`+(l==="pack"?`<p class="note" style="margin:-6px 0 12px">Todo lo de esta lista se suma a cada vela cuando marcas "Incluir embalaje".</p>`:"")+
+      `<div class="mhead"><span>Nombre</span><span>${u}</span><span></span></div>`+
+      M[l].map(it=>`<div class="mrow"><input data-l="${l}" data-i="${esc(it.id)}" data-f="name" value="${esc(it.name)}" aria-label="Nombre"><input data-l="${l}" data-i="${esc(it.id)}" data-f="price" type="number" inputmode="decimal" step="0.0001" value="${esc(it.price)}" aria-label="Precio"><button class="x" data-dl="${l}" data-di="${esc(it.id)}" aria-label="Borrar">×</button></div>`).join("")+
+      `<button class="btn sm" data-add="${l}" style="margin-top:4px">+ Añadir</button></div>`;
+  }
+  $("s-mat").innerHTML=h;
+}
+$("s-mat").addEventListener("change",e=>{
+  const el=e.target,d=el.dataset;
+  if(d.b){DB.mat[d.b]=num(el.value,0);save();return}
+  if(d.l){const it=DB.mat[d.l].find(x=>x.id===d.i);if(!it)return;it[d.f]=d.f==="price"?num(el.value,0):(el.value.trim()||"Sin nombre");save()}
+});
+$("s-mat").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.add){
+    const l=b.dataset.add,it={id:uid(),name:"",price:0};DB.mat[l].push(it);save();renderMat();
+    const inp=document.querySelector(`#s-mat input[data-i="${it.id}"][data-f="name"]`);if(inp){inp.focus();inp.placeholder="Nombre"}
+  }
+  if(b.dataset.dl){
+    const l=b.dataset.dl,id=b.dataset.di,it=DB.mat[l].find(x=>x.id===id);if(!it)return;
+    const used=DB.recipes.filter(r=>r[l]===id).length;
+    if(await ask(`¿Borrar "${it.name||"sin nombre"}"?`+(used?` Lo usan ${used} receta${used>1?"s":""}: su coste ya no lo contará.`:""),"Borrar",true)){
+      DB.mat[l]=DB.mat[l].filter(x=>x.id!==id);save();renderMat();
+    }
+  }
+});
+
+/* ---------- Ajustes ---------- */
+function renderSet(){
+  let h="",open=false;
+  for(const f of SET_FIELDS){
+    if(f.length===1){if(open)h+="</div></div>";h+=`<div class="card"><h2>${f[0]}</h2><div class="grid">`;open=true;continue}
+    h+=`<div><label for="s-${f[0]}">${f[1]}</label><input id="s-${f[0]}" data-s="${f[0]}" type="number" inputmode="decimal" step="${f[2]}" value="${esc(DB.set[f[0]])}"></div>`;
+  }
+  h+=`</div></div>
+  <div class="card"><h2>Copia de seguridad</h2>
+    <p class="note" style="margin-top:0">Tus recetas y materiales se guardan solo en este móvil. Si desinstalas la app se pierden: guarda de vez en cuando una copia (por ejemplo, envíatela por correo o a Drive).</p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="bExp">↗ Exportar copia</button><button class="btn" id="bImp">↙ Importar copia</button></div>
+  </div>
+  <div class="card"><h2>Restablecer</h2>
+    <div class="row"><button class="btn" id="bDefSet">Fórmulas por defecto</button><button class="btn dan" id="bReset">Borrar todos los datos</button></div>
+  </div>
+  <p class="note" style="text-align:center">Calculadora de velas · versión 1.2</p>`;
+  $("s-set").innerHTML=h;
+  $("bExp").onclick=()=>share(JSON.stringify({app:"calculadora-velas",version:1,fecha:new Date().toISOString(),mat:DB.mat,set:DB.set,recipes:DB.recipes}),"Copia de seguridad de velas");
+  $("bImp").onclick=()=>{
+    modal(`<h3>Importar copia</h3><p class="note" style="margin-top:0">Pega aquí el texto de una copia exportada. Sustituirá tus recetas, materiales y ajustes actuales.</p><textarea id="mImp" rows="8" placeholder='{"app":"calculadora-velas",…}'></textarea><div class="row"><button class="btn" id="mNo">Cancelar</button><button class="btn pri" id="mOk">Importar</button></div>`);
+    $("mNo").onclick=closeModal;
+    $("mOk").onclick=()=>{
+      let d;try{d=JSON.parse($("mImp").value)}catch(e){}
+      if(!d||d.app!=="calculadora-velas"||!d.mat||!Array.isArray(d.recipes)){toast("Ese texto no es una copia válida");return}
+      localStorage.setItem(LS,JSON.stringify({mat:d.mat,set:d.set,recipes:d.recipes,cur:null}));
+      DB=load();save();closeModal();renderSet();toast(`Importadas ${DB.recipes.length} recetas`);
+    };
+  };
+  $("bDefSet").onclick=async()=>{if(await ask("¿Volver a las fórmulas y valores por defecto? Tus recetas y materiales no se tocan.","Restablecer")){DB.set=Object.assign({},DEF_SET);save();renderSet();toast("Ajustes restablecidos")}};
+  $("bReset").onclick=async()=>{if(await ask("¿Borrar todas las recetas, materiales y ajustes? No se puede deshacer.","Borrar todo",true)){localStorage.removeItem(LS);DB=load();save();go("calc");toast("Datos borrados")}};
+}
+$("s-set").addEventListener("change",e=>{
+  const k=e.target.dataset.s;if(!k)return;
+  const v=num(e.target.value,NaN);
+  if(!isFinite(v)||v<0||(k==="dens"&&v<=0)){e.target.value=DB.set[k];toast("Valor no válido");return}
+  DB.set[k]=v;save();
+});
+
+/* ---------- Inicio ---------- */
+save();
+go("calc");
 </script>
 </body>
 </html>
