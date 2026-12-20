@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="web-version" content="6">
+<meta name="min-native" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
 <style>
@@ -174,6 +176,10 @@ body.menu #drawer{transform:none}
 </aside>
 
 <main>
+  <div class="banner" id="updBanner" hidden>
+    <div><b>✨ Hay una versión nueva</b><small>Ya está descargada.</small></div>
+    <button class="btn sm pri" id="updBtn">Actualizar</button>
+  </div>
   <!-- CALCULADORA -->
   <section id="s-calc">
     <div class="banner" id="rbanner" hidden>
@@ -724,8 +730,13 @@ function renderSet(){
   <div class="card"><details class="more first"><summary>Restablecer</summary><div>
     <div class="row"><button class="btn" id="bDefSet">Ajustes por defecto</button><button class="btn dan" id="bReset">Borrar todo</button></div>
   </div></details></div>
-  <p class="note" style="text-align:center">Calculadora de velas · versión 1.5</p>`;
+  <div class="card"><h2>Actualizaciones</h2>
+    <p class="note" style="margin-top:0">La calculadora se actualiza sola: al abrir la app busca la versión nueva y te avisa cuando está lista.</p>
+    ${window.Android&&Android.checkUpdate?`<div class="row" style="margin-top:12px"><button class="btn" id="bUpd">🔄 Buscar ahora</button></div>`:""}
+  </div>
+  <p class="note" style="text-align:center">Calculadora de velas · versión ${WEB_VERSION}</p>`;
   $("s-set").innerHTML=h;
+  if($("bUpd"))$("bUpd").onclick=()=>{toast("Buscando…");Android.checkUpdate()};
   $("bExp").onclick=()=>share(JSON.stringify({app:"calculadora-velas",version:1,fecha:new Date().toISOString(),mat:DB.mat,set:DB.set,recipes:DB.recipes}),"Copia de seguridad de velas");
   $("bImp").onclick=()=>{
     modal(`<h3>Importar copia</h3><p class="note" style="margin-top:0">Pega aquí el texto de una copia exportada. Sustituirá tus recetas, materiales y ajustes actuales.</p><textarea id="mImp" rows="8" placeholder='{"app":"calculadora-velas",…}'></textarea><div class="row"><button class="btn" id="mNo">Cancelar</button><button class="btn pri" id="mOk">Importar</button></div>`);
@@ -750,9 +761,17 @@ $("s-set").addEventListener("change",e=>{
   if((k==="colMinD"||k==="colMaxD")&&DB.set.colMinD>DB.set.colMaxD)toast("El mínimo de colorante es mayor que el máximo");
 });
 
+/* ---------- Actualizaciones (las avisa MainActivity) ---------- */
+const WEB_VERSION=+document.querySelector('meta[name="web-version"]').content;
+window.onWebUpdate=v=>{$("updBanner").hidden=false};
+window.onWebUpToDate=()=>toast("Ya tienes la última versión");
+window.onWebUpdateError=()=>toast("Sin conexión: inténtalo más tarde");
+$("updBtn").onclick=()=>{save();if(window.Android&&Android.reload)Android.reload();else location.reload()};
+
 /* ---------- Inicio ---------- */
 save();
 go("calc");
+if(window.Android&&Android.ready)Android.ready(); // la página arrancó bien
 
 </script>
 </body>
