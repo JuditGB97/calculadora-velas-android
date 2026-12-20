@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="web-version" content="13">
+<meta name="web-version" content="14">
 <meta name="min-native" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
@@ -215,6 +215,8 @@ body.menu #drawer{transform:none}
       <div class="frow"><label for="n">Velas</label><div class="ctl suf"><input id="n" data-k="n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1" autocomplete="off"><span id="nUnit">velas</span></div></div>
       <div class="frow"><label for="vol">ml de cada recipiente <button type="button" class="i" data-info="vol" aria-label="Ayuda">ⓘ</button></label><div class="ctl suf"><input id="vol" data-k="vol" type="number" inputmode="decimal" min="1"><span>ml</span></div></div>
       <div class="frow"><label for="ess">Aceite esencial</label><div class="ctl"><select id="ess" data-k="ess"></select></div></div>
+      <div class="frow" id="pctRow"><label for="pct">Cantidad de aceite <button type="button" class="i" data-info="pct" aria-label="Ayuda">ⓘ</button></label><div class="ctl suf"><input id="pct" data-k="pct" type="number" inputmode="decimal" min="1" step="0.5"><span>%</span></div></div>
+      <p class="warn" id="ewarn" hidden></p>
       <div class="cpanel" id="omulti" hidden>
         <div class="ohead" style="margin-top:0"><span>Aceite</span><span>% de la vela</span><span></span></div>
         <div id="orows"></div>
@@ -222,8 +224,6 @@ body.menu #drawer{transform:none}
         <p class="note" style="margin:10px 0 0">Cada aceite va en su parte de la vela (por ejemplo, abajo café y arriba vainilla).</p>
         <p class="warn" id="owarn" hidden></p>
       </div>
-      <div class="frow" id="pctRow"><label for="pct">Cantidad de aceite <button type="button" class="i" data-info="pct" aria-label="Ayuda">ⓘ</button></label><div class="ctl suf"><input id="pct" data-k="pct" type="number" inputmode="decimal" min="1" step="0.5"><span>%</span></div></div>
-      <p class="warn" id="ewarn" hidden></p>
       <div class="frow"><label for="cmodeSel">Color</label><div class="ctl"><select id="cmodeSel"><option value="none">Sin color</option><option value="one">Un color</option><option value="multi">Varios colores</option></select></div></div>
       <div class="frow" id="cone" hidden><label for="colorName">¿Qué color?</label><div class="ctl crow"><span class="dot" id="cdot"></span><input id="colorName" data-k="colorName" placeholder="Rojo, azul…" maxlength="40"></div></div>
       <div class="cpanel" id="cmulti" hidden>
