@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="web-version" content="9">
+<meta name="web-version" content="10">
 <meta name="min-native" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
@@ -56,6 +56,15 @@ input[type=number]{-moz-appearance:textfield}
 .crow input{background:var(--card)}
 .chint{margin:8px 0 0;font-size:14px;color:var(--ink)}
 .chint b{font-size:16px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.form>.frow:first-child{padding-top:0}
+.frow label{margin:0;font-weight:500;font-size:15px;flex:1;min-width:0}
+.frow .ctl{width:52%;flex:none}
+.frow .ctl input,.frow .ctl select{padding:9px 10px}
+.frow .ctl.crow{display:flex;gap:8px;align-items:center}
+.frow .ctl.crow .dot{width:22px;height:22px}
+.form details.more{border-top:0;margin-top:4px}
+.form details.more .frow:last-child{border-bottom:0}
 .ess-row{display:grid;grid-template-columns:1fr 96px;gap:8px}
 .seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{flex:1;white-space:nowrap;border:0;background:transparent;padding:10px 6px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer}
@@ -75,12 +84,12 @@ details[open]>summary::after{transform:rotate(-90deg)}
 details.more>div{padding-top:12px}
 .rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
 .rhead h2{margin:0}
-.res{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.res{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .res:last-child{border-bottom:0}
-.res .ic{width:40px;height:40px;flex:none;border-radius:12px;background:var(--acc2);display:grid;place-items:center;font-size:19px}
+.res .ic{width:24px;flex:none;text-align:center;font-size:17px}
 .res .lb{flex:1;min-width:0}
 .res .lb small{display:block;color:var(--mute);font-size:12px}
-.res .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.res .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .res .v small{font-size:14px;font-weight:500;color:var(--mute);margin-left:3px}
 details.lay{border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-top:10px}
 details.lay>summary{color:var(--ink);padding:12px 0}
@@ -199,50 +208,32 @@ body.menu #drawer{transform:none}
       <button class="btn sm" id="rnew">Nueva</button>
     </div>
 
-    <div class="card">
-      <div class="field">
-        <label for="n">¿Cuántas velas vas a hacer?</label>
-        <div class="suf big-in"><input id="n" data-k="n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1" autocomplete="off"><span id="nUnit">velas</span></div>
-      </div>
-      <div class="field">
-        <label for="vol">¿Cuántos ml tiene el recipiente? <button type="button" class="i" data-info="vol" aria-label="Ayuda">ⓘ</button></label>
-        <div class="suf big-in"><input id="vol" data-k="vol" type="number" inputmode="decimal" min="1"><span>ml</span></div>
-        <div class="chips" id="presets"></div>
-      </div>
-      <div class="field">
-        <label for="ess">Aceite esencial <button type="button" class="i" data-info="pct" aria-label="Ayuda">ⓘ</button></label>
-        <div class="ess-row"><select id="ess" data-k="ess"></select><div class="suf"><input id="pct" data-k="pct" type="number" inputmode="decimal" min="1" step="0.5" aria-label="% de aceite esencial"><span>%</span></div></div>
-        <p class="warn" id="ewarn" hidden></p>
-      </div>
-      <div class="field">
-        <label>Color <button type="button" class="i" data-info="color" aria-label="Ayuda">ⓘ</button></label>
-        <div class="seg" id="cmode"><button data-mode="none">Sin color</button><button data-mode="one">Un color</button><button data-mode="multi">Varios</button></div>
-        <div class="cpanel" id="cnone" hidden><p class="chint" style="margin:0">⚪ Sin colorante: la vela queda blanca o del color natural de la cera.</p></div>
-        <div class="cpanel" id="cone" hidden>
-          <div class="crow"><span class="dot" id="cdot"></span><input id="colorName" data-k="colorName" placeholder="¿Qué color? Rojo, azul…" maxlength="40" aria-label="Color"></div>
-          <p class="chint" id="cdrops"></p>
-        </div>
-        <div class="cpanel" id="cmulti" hidden>
-          <div class="lhead" style="margin-top:0"><span>Color</span><span>% de la vela</span><span>¿Tinte?</span><span></span></div>
-          <div id="lrows"></div>
-          <button class="btn sm" id="ladd">+ Añadir color</button>
-          <p class="warn" id="lwarn" hidden></p>
-        </div>
+    <div class="card form">
+      <div class="frow"><label for="n">Velas</label><div class="ctl suf"><input id="n" data-k="n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1" autocomplete="off"><span id="nUnit">velas</span></div></div>
+      <div class="frow"><label for="vol">ml de cada recipiente <button type="button" class="i" data-info="vol" aria-label="Ayuda">ⓘ</button></label><div class="ctl suf"><input id="vol" data-k="vol" type="number" inputmode="decimal" min="1"><span>ml</span></div></div>
+      <div class="frow"><label for="ess">Aceite esencial</label><div class="ctl"><select id="ess" data-k="ess"></select></div></div>
+      <div class="frow" id="pctRow"><label for="pct">Cantidad de aceite <button type="button" class="i" data-info="pct" aria-label="Ayuda">ⓘ</button></label><div class="ctl suf"><input id="pct" data-k="pct" type="number" inputmode="decimal" min="1" step="0.5"><span>%</span></div></div>
+      <p class="warn" id="ewarn" hidden></p>
+      <div class="frow"><label for="cmodeSel">Color</label><div class="ctl"><select id="cmodeSel"><option value="none">Sin color</option><option value="one">Un color</option><option value="multi">Varios colores</option></select></div></div>
+      <div class="frow" id="cone" hidden><label for="colorName">¿Qué color?</label><div class="ctl crow"><span class="dot" id="cdot"></span><input id="colorName" data-k="colorName" placeholder="Rojo, azul…" maxlength="40"></div></div>
+      <div class="cpanel" id="cmulti" hidden>
+        <div class="lhead" style="margin-top:0"><span>Color</span><span>% de la vela</span><span>¿Tinte?</span><span></span></div>
+        <div id="lrows"></div>
+        <button class="btn sm" id="ladd">+ Añadir color</button>
+        <p class="warn" id="lwarn" hidden></p>
       </div>
       <details class="more" id="moreOpts">
-        <summary>Recipiente, mecha y cera</summary>
+        <summary>Más opciones</summary>
         <div>
-          <div class="grid">
-            <div><label for="con">Recipiente</label><select id="con" data-k="con"></select></div>
-            <div><label for="wick">Mecha</label><select id="wick" data-k="wick"></select></div>
-            <div class="full"><label for="per100">Gramos de cera por cada 100 ml <button type="button" class="i" data-info="per100" aria-label="Ayuda">ⓘ</button></label><div class="suf"><input id="per100" data-k="per100" type="number" inputmode="decimal" min="20" max="100"><span>g</span></div></div>
-          </div>
+          <div class="frow"><label for="con">Recipiente</label><div class="ctl"><select id="con" data-k="con"></select></div></div>
+          <div class="frow"><label for="wick">Mecha</label><div class="ctl"><select id="wick" data-k="wick"></select></div></div>
+          <div class="frow"><label for="per100">Cera por 100 ml <button type="button" class="i" data-info="per100" aria-label="Ayuda">ⓘ</button></label><div class="ctl suf"><input id="per100" data-k="per100" type="number" inputmode="decimal" min="20" max="100"><span>g</span></div></div>
         </div>
       </details>
     </div>
 
     <div class="card">
-      <div class="rhead"><h2>Qué necesitas</h2><div class="seg sm" id="qmode"><button data-q="all"></button><button data-q="one">1 vela</button></div></div>
+      <div class="rhead"><h2>Necesitas</h2><div class="seg sm" id="qmode"><button data-q="all"></button><button data-q="one">1 vela</button></div></div>
       <div id="res"></div>
       <div id="layq"></div>
       <p class="warn" id="cwarn" hidden></p>
@@ -357,7 +348,7 @@ function fresh(){
 }
 function blankCur(d){
   const m=d.mat,s=d.set,first=l=>m[l][0]?m[l][0].id:"";
-  return {recipeId:null,vol:"100",n:"1",per100:String(s.per100),pct:String(s.pct),ess:first("ess"),con:first("con"),wick:first("wick"),price:String(s.price),pack:true,nodye:false,colorName:"",layers:[]};
+  return {recipeId:null,vol:"100",n:"1",per100:String(s.per100),pct:String(s.pct),ess:"",con:first("con"),wick:first("wick"),price:String(s.price),pack:true,nodye:false,colorName:"",layers:[]};
 }
 function load(){
   let d=null;
@@ -371,10 +362,14 @@ function load(){
   delete d.set.colMin;delete d.set.colMax; // fórmula antigua (% de la cera), daba demasiado colorante
   for(const [l] of LISTS)d.mat[l]=d.mat[l]||[];
   d.recipes=d.recipes||[];
+  cleanRefs(d);
   const firstV7=d.cur&&d.cur.v7===undefined;
   d.cur=Object.assign(blankCur(d),d.cur||{});
   if(firstV7){d.cur.n="1";d.cur.v7=true} // antes se quedaba el último nº de velas (p. ej. 3)
   return d;
+}
+function cleanRefs(d){ // si un material ya no existe, la receta pasa a «Sin aroma» / «—»
+  for(const x of [d.cur,...d.recipes]){if(!x)continue;for(const l of ["ess","con","wick"])if(x[l]&&!d.mat[l].some(m=>m.id===x[l]))x[l]=""}
 }
 let DB=load();
 const save=()=>{
@@ -383,7 +378,8 @@ const save=()=>{
   try{if(window.Android&&Android.saveData)Android.saveData(j)}catch(e){}
 };
 const cur=()=>DB.cur;
-const find=(l,id)=>DB.mat[l].find(x=>x.id===id)||{id,name:"(material borrado)",price:0,gone:true};
+const NONE={ess:"Sin aroma",con:"—",wick:"—"};
+const find=(l,id)=>DB.mat[l].find(x=>x.id===id)||{id:"",name:NONE[l]||"—",price:0,none:true};
 const recipe=id=>DB.recipes.find(r=>r.id===id);
 
 /* ---------- Cálculos (fórmulas de tu hoja "Calculadora") ---------- */
@@ -393,7 +389,8 @@ function calc(c){
   const per100=Math.max(num(c.per100,S.per100),1);
   const wax=V*per100/100;
   const stear=wax*S.stear/100;
-  const pct=clamp(num(c.pct,S.pct),0,S.pctMax);
+  const ess=find("ess",c.ess),con=find("con",c.con),wick=find("wick",c.wick);
+  const pct=ess.none?0:clamp(num(c.pct,S.pct),0,S.pctMax); // «Sin aroma»: sin aceite
   const esG=wax*pct/100, esMl=esG/S.dens, esDr=esMl*S.dpm;
   // colores: cada parte lleva su cera, esteárico, esencia y (si quieres) colorante
   const L=multi(c)?c.layers:[{name:"",pct:100,dye:!c.nodye}];
@@ -403,7 +400,6 @@ function calc(c){
     return {name:l.name||"Sin nombre",fr,dye:!!l.dye,wax:w,stear:w*S.stear/100,esMl:esMl*fr,esDr:esDr*fr,dMin:l.dye?w/100*S.colMinD:0,dMax:l.dye?w/100*S.colMaxD:0};
   });
   const dMin=lay.reduce((a,l)=>a+l.dMin,0), dMax=lay.reduce((a,l)=>a+l.dMax,0);
-  const ess=find("ess",c.ess),con=find("con",c.con),wick=find("wick",c.wick);
   const packT=M.pack.reduce((a,p)=>a+num(p.price,0),0);
   const parts=[
     ["Cera de soja",wax*M.wax/1000],
@@ -414,6 +410,7 @@ function calc(c){
     [wick.name,num(wick.price,0)]
   ];
   if(c.pack)parts.push(["Embalaje",packT]);
+  for(let i=parts.length-1;i>=0;i--)if(parts[i][1]===0&&[ess,con,wick].some(x=>x.none&&x.name===parts[i][0]))parts.splice(i,1);
   const cost=parts.reduce((a,p)=>a+p[1],0);
   const price=num(c.price,0),gain=price-cost;
   const n=Math.max(parseInt(c.n)||1,1);
@@ -496,7 +493,8 @@ document.addEventListener("click",e=>{
 function options(id,l,sel){
   const list=DB.mat[l];
   let h=list.map(it=>`<option value="${esc(it.id)}">${esc(it.name)}</option>`).join("");
-  if(!list.some(x=>x.id===sel))h=`<option value="${esc(sel)}">(material borrado)</option>`+h;
+  h=`<option value="">${NONE[l]}</option>`+h;
+  if(!list.some(x=>x.id===sel))sel="";
   if(l==="ess")h+=`<option value="__new">➕ Añadir aceite esencial…</option>`;
   $(id).innerHTML=h;$(id).value=sel;
 }
@@ -529,13 +527,13 @@ const CMAP={rojo:"#d63031",granate:"#7b1e2b",burdeos:"#6d1a2b",rosa:"#f39ab8",fu
 const dotColor=(name,dye)=>{const n=(name||"").toLowerCase();for(const k in CMAP)if(n.includes(k))return CMAP[k];return dye?"var(--acc)":"#ffffff"};
 function renderLayers(){
   const c=cur(),m=multi(c),mode=m?"multi":c.nodye?"none":"one";
-  document.querySelectorAll("#cmode button").forEach(b=>b.classList.toggle("on",b.dataset.mode===mode));
-  $("cmulti").hidden=!m;$("cnone").hidden=mode!=="none";$("cone").hidden=mode!=="one";
+  $("cmodeSel").value=mode;
+  $("cmulti").hidden=!m;$("cone").hidden=mode!=="one";
   if(!m)return;
   $("lrows").innerHTML=c.layers.map((l,i)=>`<div class="lrow"><input data-ly="${i}" data-f="name" value="${esc(l.name)}" placeholder="Color" aria-label="Color"><div class="suf"><input data-ly="${i}" data-f="pct" type="number" inputmode="decimal" min="0" max="100" value="${esc(l.pct)}" aria-label="% de la vela" style="padding-right:30px"><span>%</span></div><label class="tog"><input type="checkbox" data-ly="${i}" data-f="dye"${l.dye?" checked":""}>Sí</label><button class="x" data-lydel="${i}" aria-label="Quitar">×</button></div>`).join("");
 }
-$("cmode").onclick=e=>{
-  const b=e.target.closest("button");if(!b)return;const c=cur(),m=b.dataset.mode;
+$("cmodeSel").onchange=e=>{
+  const c=cur(),m=e.target.value;
   if(m==="multi"){if(!multi(c))c.layers=[{name:"Rojo",pct:"50",dye:true},{name:"Blanco",pct:"50",dye:false}]}
   else{c.layers=[];c.nodye=m==="none"}
   save();renderLayers();refresh();
@@ -563,8 +561,7 @@ function onField(e){
 document.addEventListener("input",onField);
 document.addEventListener("change",onField);
 const VOLS=[50,100,150,200,250];
-$("presets").innerHTML=VOLS.map(v=>`<button class="chip" data-v="${v}">${v} ml</button>`).join("");
-$("presets").onclick=e=>{const v=e.target.dataset.v;if(v){cur().vol=v;$("vol").value=v;save();refresh()}};
+
 let qAll=true;
 $("qmode").onclick=e=>{const b=e.target.closest("button");if(!b)return;qAll=b.dataset.q==="all";refresh()};
 
@@ -574,7 +571,7 @@ function resRows(x,F,withSub){
   const d=drops(x.dMin*F,x.dMax*F);
   return resRow("🕯️","Cera de soja","",fN(x.wax*F),"g")+
     resRow("🧂","Ácido esteárico","",fN(x.stear*F),"g")+
-    resRow("💧","Aceite esencial",`≈ ${Math.round(x.esDr*F)} gotas`,fN(x.esMl*F),"ml")+
+    (x.esMl>0?resRow("💧","Aceite esencial",`≈ ${Math.round(x.esDr*F)} gotas`,fN(x.esMl*F),"ml"):"")+
     (x.dMax>0?resRow("🎨","Colorante",withSub&&x.dMax*F<1?"moja la punta de un palillo":"",d,d==="menos de 1"?"gota":"gotas"):"");
 }
 
@@ -590,8 +587,6 @@ function refresh(){
   }
   $("nUnit").textContent=N===1?"vela":"velas";
   $("cdot").style.background=dotColor(c.colorName,true);
-  $("cdrops").innerHTML=`🎨 Colorante: <b>${drops(r.dMin*N,r.dMax*N)}</b> ${drops(r.dMin*N,r.dMax*N)==="menos de 1"?"gota":"gotas"}${N>1?` para las ${N} velas`:""}`;
-  document.querySelectorAll("#presets .chip").forEach(b=>b.classList.toggle("on",b.dataset.v===String(c.vol)));
   // qué necesitas
   $("qmode").hidden=N<2;
   const all=N>1&&qAll,F=all?N:1;
@@ -606,7 +601,8 @@ function refresh(){
   }
   // avisos
   const pIn=num(c.pct,0);
-  $("ewarn").hidden=!(pIn>S.pctWarn);
+  $("pctRow").hidden=r.ess.none;
+  $("ewarn").hidden=r.ess.none||!(pIn>S.pctWarn);
   $("ewarn").textContent=pIn>S.pctMax
     ?`⚠️ Máximo ${pctF(S.pctMax)}: se calcula con ese valor, no con el ${pctF(pIn)}.`
     :`⚠️ Más del ${pctF(S.pctWarn)}: con soja puede ahogar la mecha o «sudar». Haz una prueba de quemado.`;
@@ -659,7 +655,7 @@ $("rnew").onclick=async()=>{
 };
 $("saveBtn").onclick=()=>{
   const c=cur(),rec=c.recipeId&&recipe(c.recipeId),r=calc(c);
-  const name=rec?rec.name:`${r.ess.name.replace(/^(Esencia|Aceite( esencial)?)( de)?\s+/i,"")} ${fN(r.V)} ml`;
+  const name=rec?rec.name:`${r.ess.none?"Vela":r.ess.name.replace(/^(Esencia|Aceite( esencial)?)( de)?\s+/i,"")} ${fN(r.V)} ml`;
   modal(`<h3>${rec?"Guardar receta":"Nueva receta"}</h3>
     <div class="field"><label for="mName">Nombre</label><input id="mName" value="${esc(name)}" maxlength="80"></div>
     <div class="field"><label for="mNotes">Notas <span class="count">(opcional)</span></label><textarea id="mNotes" rows="3" placeholder="Prueba de quemado, temperatura de vertido…">${esc(rec?rec.notes:"")}</textarea></div>
@@ -678,8 +674,8 @@ $("saveBtn").onclick=()=>{
 };
 function recipeText(rec,c){
   const r=calc(c);
-  let t=`🕯️ ${rec?rec.name:"Vela"}\n${fN(r.V)} ml · cera ${fN(r.per100)} g por 100 ml · aceite esencial ${pctF(r.pct)}\n\nPor vela:\n• Cera de soja: ${fN(r.wax)} g\n• Ácido esteárico: ${fN(r.stear)} g\n• Aceite esencial: ${fN(r.esMl)} ml (≈ ${Math.round(r.esDr)} gotas)`+(r.dMax>0?`\n• Colorante${!r.multi&&c.colorName?` (${c.colorName})`:""}: ${drops(r.dMin,r.dMax)} gotas`:"\n• Sin colorante")+`\n\n${r.ess.name} · ${r.con.name} · ${r.wick.name}`;
-  if(r.multi)t+=`\n\nPor colores (1 vela):`+r.lay.map(l=>`\n• ${l.name} (${pctF(l.fr*100)}): cera ${fN(l.wax)} g, esteárico ${fN(l.stear)} g, aceite ${fN(l.esMl)} ml, `+(l.dye?`colorante ${drops(l.dMin,l.dMax)} gotas`:"sin colorante")).join("");
+  let t=`🕯️ ${rec?rec.name:"Vela"}\n${fN(r.V)} ml · cera ${fN(r.per100)} g por 100 ml${r.ess.none?" · sin aroma":` · aceite esencial ${pctF(r.pct)}`}\n\nPor vela:\n• Cera de soja: ${fN(r.wax)} g\n• Ácido esteárico: ${fN(r.stear)} g`+(r.esMl>0?`\n• Aceite esencial: ${fN(r.esMl)} ml (≈ ${Math.round(r.esDr)} gotas)`:"")+(r.dMax>0?`\n• Colorante${!r.multi&&c.colorName?` (${c.colorName})`:""}: ${drops(r.dMin,r.dMax)} gotas`:"\n• Sin colorante")+`\n\n${r.ess.name} · ${r.con.name} · ${r.wick.name}`;
+  if(r.multi)t+=`\n\nPor colores (1 vela):`+r.lay.map(l=>`\n• ${l.name} (${pctF(l.fr*100)}): cera ${fN(l.wax)} g, esteárico ${fN(l.stear)} g, `+(l.esMl>0?`aceite ${fN(l.esMl)} ml, `:"")+(l.dye?`colorante ${drops(l.dMin,l.dMax)} gotas`:"sin colorante")).join("");
   if(rec&&rec.notes)t+=`\n\nNotas: ${rec.notes}`;
   return t;
 }
@@ -695,7 +691,7 @@ function renderRecipes(){
     const r=calc(Object.assign({},x,{n:1}));
     return `<div class="card rec${x.id===c.recipeId?" on":""}" data-use="${esc(x.id)}">
       <div class="top"><h3>${esc(x.name)}</h3><button class="x" data-share="${esc(x.id)}" aria-label="Compartir">↗</button><button class="x" data-del="${esc(x.id)}" aria-label="Borrar">🗑</button></div>
-      <p>${fN(r.V)} ml · ${esc(r.ess.name)} ${pctF(r.pct)}${r.multi?` · 🎨 ${esc(colorsTxt(r))}`:x.nodye?" · sin color":x.colorName?` · 🎨 ${esc(x.colorName)}`:""}</p>
+      <p>${fN(r.V)} ml · ${r.ess.none?"Sin aroma":esc(r.ess.name)+" "+pctF(r.pct)}${r.multi?` · 🎨 ${esc(colorsTxt(r))}`:x.nodye?" · sin color":x.colorName?` · 🎨 ${esc(x.colorName)}`:""}</p>
       ${x.notes?`<p class="notes">${esc(x.notes)}</p>`:""}
       <span class="pill">Coste ${eur(r.cost)}</span><span class="pill">Precio ${eur(r.price)}</span><span class="pill ${r.gain>=0?"pos":"neg"}">${r.gain>=0?"+":""}${eur(r.gain)}</span>
     </div>`}).join("")+`<p class="note" style="text-align:center">Toca una receta para abrirla en la calculadora.</p>`;
@@ -745,8 +741,8 @@ $("s-mat").addEventListener("click",async e=>{
   if(b.dataset.dl){
     const l=b.dataset.dl,id=b.dataset.di,it=DB.mat[l].find(x=>x.id===id);if(!it)return;
     const used=DB.recipes.filter(r=>r[l]===id).length;
-    if(await ask(`¿Borrar "${it.name||"sin nombre"}"?`+(used?` Lo usan ${used} receta${used>1?"s":""}: su coste ya no lo contará.`:""),"Borrar",true)){
-      DB.mat[l]=DB.mat[l].filter(x=>x.id!==id);save();renderMat();
+    if(await ask(`¿Borrar "${it.name||"sin nombre"}"?`+(used?` Lo usan ${used} receta${used>1?"s":""}: pasarán a «${NONE[l]}».`:""),"Borrar",true)){
+      DB.mat[l]=DB.mat[l].filter(x=>x.id!==id);cleanRefs(DB);save();renderMat();
     }
   }
 });
