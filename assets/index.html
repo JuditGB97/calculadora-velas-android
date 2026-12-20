@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de velas aromáticas</title>
+<style>
+:root{--bg:#faf5ec;--ink:#2b2420;--mute:#7a6e60;--card:#fff;--line:#eadfce;--acc:#b9642c;--ok:#2f7a5b}
+@media(prefers-color-scheme:dark){:root{--bg:#18140f;--ink:#f4ecdf;--mute:#a99d8b;--card:#231e17;--line:#3a3328;--acc:#e08a4f;--ok:#5fc19a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;min-width:0}
+.full{grid-column:1/-1}
+.chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 0;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding-bottom:6px}
+th:first-child{text-align:left}
+.big{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0}
+.big b{font-size:26px}
+.pos{color:var(--ok)}.neg{color:#c0392b}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:15px}
+.chk input{width:auto}
+</style>
+</head>
+<body>
+<main>
+  <h1>🕯️ Calculadora de velas</h1>
+  <p class="sub">Cantidades exactas y coste, con tus mismas fórmulas.</p>
+
+  <div class="card">
+    <h2>Tu vela</h2>
+    <div class="grid">
+      <div>
+        <label for="vol">Volumen que rellenas (ml)</label>
+        <input id="vol" type="number" inputmode="decimal" value="100" min="1">
+      </div>
+      <div>
+        <label for="n">Nº de velas</label>
+        <input id="n" type="number" inputmode="numeric" value="1" min="1">
+      </div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div><label for="fill">Cera por cada 100 ml (g)</label><input id="fill" type="number" inputmode="decimal" value="80" min="20" max="100"></div>
+      <div><label for="pct">Esencia (% del peso de cera)</label><input id="pct" type="number" inputmode="decimal" value="10" min="1" max="15" step="0.5"></div>
+    </div>
+    <p class="note">Pon los ml que realmente rellenas, no la capacidad del recipiente. La cera pesa menos que el agua (unos 0,9 g/ml), por eso 100 ml son unos 80 g y no 100. Ajusta este número a lo que te funciona de verdad: el esteárico, la esencia y el colorante se calculan a partir de él.</p>
+    <p class="note">Esencia: con cera de soja se suele usar entre un 8 y un 10 %. Comprueba el máximo que indica tu proveedor para cada esencia.</p>
+    <div class="chips" id="presets"></div>
+  </div>
+
+  <div class="card">
+    <h2>Cantidades</h2>
+    <table>
+      <tr><th></th><th>1 vela</th><th id="thn">Total</th></tr>
+      <tbody id="qty"></tbody>
+    </table>
+    <p class="note">Colorante: de mínimo a máximo (gotas). Gotas de esencia calculadas a 20 por ml: si tu cuentagotas las hace más pequeñas, fíate más de los ml.</p>
+  </div>
+
+  <div class="card">
+    <h2>Coste y ganancia (opcional)</h2>
+    <div class="grid">
+      <div class="full"><label for="ess">Esencia</label><select id="ess"></select></div>
+      <div><label for="con">Recipiente</label><select id="con"></select></div>
+      <div><label for="wick">Mecha</label><select id="wick"></select></div>
+      <div class="full"><label for="price">Precio de venta por vela (€)</label><input id="price" type="number" inputmode="decimal" value="9.99" step="0.01"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="pack" checked> Incluir embalaje (caja, papeles y bolsa)</label>
+    <div style="margin-top:14px">
+      <div class="big"><span>Coste por vela</span><b id="cost"></b></div>
+      <div class="big"><span>Ganancia por vela</span><b id="gain"></b></div>
+      <div class="big"><span id="gl">Ganancia total</span><b id="gaint"></b></div>
+    </div>
+    <p class="note">Precios tomados de tu hoja "Materiales". Los gastos de envío no están incluidos.</p>
+  </div>
+</main>
+
+<script>
+const ESS=[["Esencia General",0.12],["Esencia Chocolate",0.0958],["Esencia Vainilla",0.0752],["Esencia Biscuit",0.1366],["Esencia Galleta María",0.1504],["Esencia Café",0.0875],["Esencia Abrazo Caramelo",0.114],["Esencia Coco",0.076],["Esencia Wild Berry Cheesecake",0.0998],["Esencia Naranja",0.0625],["Esencia Jazmín",0.1025],["Esencia Limón",0.075],["Esencia Tiramisú",0.1302]];
+const CON=[["Tarro 100 ml",1.3],["Vaso cristal 150 ml",0.8125],["Cáscara de coco",4.05],["Sin recipiente",0]];
+const WICK=[["Mecha estándar",0.01],["Mecha gorda",0.05],["Mecha madera",0.0417]];
+const P={wax:0.01389,stear:0.019,drop:0.005833,pack:0.2708+0.125+0.059+0.0295};
+const $=id=>document.getElementById(id);
+const f1=x=>x.toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1});
+const eur=x=>x.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+function fill(id,arr){$(id).innerHTML=arr.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join("")}
+fill("ess",ESS);fill("con",CON);fill("wick",WICK);
+$("presets").innerHTML=[50,100,150,200,250].map(v=>`<button class="chip" data-v="${v}">${v} ml</button>`).join("");
+$("presets").onclick=e=>{const v=e.target.dataset.v;if(v){$("vol").value=v;calc()}};
+
+function calc(){
+  const V=Math.max(parseFloat($("vol").value)||0,0);
+  const N=Math.max(parseInt($("n").value)||1,1);
+  // Fórmulas de tu hoja "Calculadora"
+  const per100=Math.max(parseFloat($("fill").value)||80,1);
+  const wax=V*per100/100;
+  const stear=wax*0.05;
+  const pct=Math.min(Math.max(parseFloat($("pct").value)||10,0),15);
+  const esG=wax*pct/100;
+  const esMl=esG/0.9; // la esencia pesa unos 0,9 g/ml
+  const esDr=esMl*20;
+  const dMin=wax*0.004*20, dMax=wax*0.006*20;
+
+  const rows=[
+    ["Cera de soja (g)",wax],
+    ["Ácido esteárico (g)",stear],
+    ["Esencia (ml)",esMl],
+    ["Esencia (gotas)",esDr]
+  ];
+  let h=rows.map(r=>`<tr><td>${r[0]}</td><td>${f1(r[1])}</td><td>${f1(r[1]*N)}</td></tr>`).join("");
+  h+=`<tr><td>Colorante (gotas)</td><td>${f1(dMin)}–${f1(dMax)}</td><td>${f1(dMin*N)}–${f1(dMax*N)}</td></tr>`;
+  $("qty").innerHTML=h;
+  $("thn").textContent=N>1?"Total ("+N+")":"Total";
+
+  const cost=wax*P.wax+stear*P.stear+esMl*ESS[$("ess").value][1]
+    +((dMin+dMax)/2)*P.drop+CON[$("con").value][1]+WICK[$("wick").value][1]+($("pack").checked?P.pack:0);
+  const price=parseFloat($("price").value)||0;
+  const g=price-cost;
+  $("cost").textContent=eur(cost);
+  const gEl=$("gain");gEl.textContent=eur(g);gEl.className=g>=0?"pos":"neg";
+  $("gl").textContent=N>1?"Ganancia total ("+N+")":"Ganancia total";
+  const gt=$("gaint");gt.textContent=eur(g*N);gt.className=g>=0?"pos":"neg";
+}
+["vol","fill","pct","n","ess","con","wick","price","pack"].forEach(id=>$(id).addEventListener("input",calc));
+calc();
+</script>
+</body>
+</html>
