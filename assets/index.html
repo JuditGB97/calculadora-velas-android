@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="web-version" content="10">
+<meta name="web-version" content="11">
 <meta name="min-native" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
@@ -71,10 +71,11 @@ input[type=number]{-moz-appearance:textfield}
 .seg button+button{border-left:1.5px solid var(--line)}
 .seg button.on{background:var(--acc);color:#fff;font-weight:600}
 .seg.sm button{padding:6px 10px;font-size:13px}
-.lrow{display:grid;grid-template-columns:1fr 78px auto 36px;gap:8px;align-items:center;margin-bottom:8px}
-.lhead{display:grid;grid-template-columns:1fr 78px auto 36px;gap:8px;font-size:12px;color:var(--mute);margin:14px 0 6px}
+.lrow{display:grid;grid-template-columns:22px 1fr 86px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.lhead{display:grid;grid-template-columns:22px 1fr 86px 36px;gap:8px;font-size:12px;color:var(--mute);margin:14px 0 6px}
 .lrow .tog{display:flex;gap:4px;align-items:center;margin:0;font-size:13px;font-weight:400}
 .lrow .tog input{width:auto;margin:0}
+.lrow .dot{width:22px;height:22px}
 details.more{border-top:1px solid var(--line);margin-top:16px}
 details.more.first{border-top:0;margin-top:0}
 summary{list-style:none;cursor:pointer;padding:12px 0 2px;color:var(--acc);font-weight:600;display:flex;align-items:center;gap:8px}
@@ -217,9 +218,10 @@ body.menu #drawer{transform:none}
       <div class="frow"><label for="cmodeSel">Color</label><div class="ctl"><select id="cmodeSel"><option value="none">Sin color</option><option value="one">Un color</option><option value="multi">Varios colores</option></select></div></div>
       <div class="frow" id="cone" hidden><label for="colorName">¿Qué color?</label><div class="ctl crow"><span class="dot" id="cdot"></span><input id="colorName" data-k="colorName" placeholder="Rojo, azul…" maxlength="40"></div></div>
       <div class="cpanel" id="cmulti" hidden>
-        <div class="lhead" style="margin-top:0"><span>Color</span><span>% de la vela</span><span>¿Tinte?</span><span></span></div>
+        <div class="lhead" style="margin-top:0"><span></span><span>Color</span><span>% de la vela</span><span></span></div>
         <div id="lrows"></div>
         <button class="btn sm" id="ladd">+ Añadir color</button>
+        <p class="note" style="margin:10px 0 0">Si una parte es «Blanco» o «Natural» no lleva colorante.</p>
         <p class="warn" id="lwarn" hidden></p>
       </div>
       <details class="more" id="moreOpts">
@@ -333,6 +335,7 @@ const SET_GROUPS=[
   {title:"Fórmulas avanzadas",adv:true,fields:[["stear","Ácido esteárico (% de la cera)",0.5],["dens","Densidad del aceite (g/ml)",0.01],["dpm","Gotas por ml",1]]}
 ];
 const LISTS=[["ess","Aceites esenciales","€/ml"],["con","Recipientes","€/ud"],["wick","Mechas","€/ud"],["pack","Embalaje","€/ud"]];
+const natural=n=>/^\s*(blanc|natural|sin col|crud|cera)/i.test(n||""); // partes sin colorante
 const RF=["vol","per100","pct","ess","con","wick","price","pack","nodye","colorName","layers"]; // campos que guarda una receta
 
 function fresh(){
@@ -393,7 +396,7 @@ function calc(c){
   const pct=ess.none?0:clamp(num(c.pct,S.pct),0,S.pctMax); // «Sin aroma»: sin aceite
   const esG=wax*pct/100, esMl=esG/S.dens, esDr=esMl*S.dpm;
   // colores: cada parte lleva su cera, esteárico, esencia y (si quieres) colorante
-  const L=multi(c)?c.layers:[{name:"",pct:100,dye:!c.nodye}];
+  const L=multi(c)?c.layers.map(l=>({...l,dye:!natural(l.name)})):[{name:"",pct:100,dye:!c.nodye}];
   let sumPct=L.reduce((a,l)=>a+Math.max(num(l.pct,0),0),0);
   const lay=L.map(l=>{
     const fr=sumPct>0?Math.max(num(l.pct,0),0)/sumPct:1/L.length,w=wax*fr;
@@ -530,7 +533,7 @@ function renderLayers(){
   $("cmodeSel").value=mode;
   $("cmulti").hidden=!m;$("cone").hidden=mode!=="one";
   if(!m)return;
-  $("lrows").innerHTML=c.layers.map((l,i)=>`<div class="lrow"><input data-ly="${i}" data-f="name" value="${esc(l.name)}" placeholder="Color" aria-label="Color"><div class="suf"><input data-ly="${i}" data-f="pct" type="number" inputmode="decimal" min="0" max="100" value="${esc(l.pct)}" aria-label="% de la vela" style="padding-right:30px"><span>%</span></div><label class="tog"><input type="checkbox" data-ly="${i}" data-f="dye"${l.dye?" checked":""}>Sí</label><button class="x" data-lydel="${i}" aria-label="Quitar">×</button></div>`).join("");
+  $("lrows").innerHTML=c.layers.map((l,i)=>`<div class="lrow"><span class="dot" data-lydot="${i}" style="background:${dotColor(l.name,!natural(l.name))}"></span><input data-ly="${i}" data-f="name" value="${esc(l.name)}" placeholder="Color" aria-label="Color"><div class="suf"><input data-ly="${i}" data-f="pct" type="number" inputmode="decimal" min="0" max="100" value="${esc(l.pct)}" aria-label="% de la vela" style="padding-right:30px"><span>%</span></div><button class="x" data-lydel="${i}" aria-label="Quitar">×</button></div>`).join("");
 }
 $("cmodeSel").onchange=e=>{
   const c=cur(),m=e.target.value;
@@ -542,7 +545,8 @@ $("ladd").onclick=()=>{const c=cur();c.layers.push({name:"",pct:"0",dye:true});s
 $("lrows").addEventListener("input",e=>{
   const d=e.target.dataset;if(d.ly==null)return;
   const l=cur().layers[+d.ly];if(!l)return;
-  l[d.f]=d.f==="dye"?e.target.checked:e.target.value;save();refresh();
+  l[d.f]=e.target.value;save();refresh();
+  if(d.f==="name"){const dt=$("lrows").querySelector(`[data-lydot="${d.ly}"]`);if(dt)dt.style.background=dotColor(l.name,!natural(l.name))}
 });
 $("lrows").addEventListener("click",e=>{
   const b=e.target.closest("[data-lydel]");if(!b)return;const c=cur();
