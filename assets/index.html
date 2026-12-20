@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="web-version" content="7">
+<meta name="web-version" content="8">
 <meta name="min-native" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
@@ -362,6 +362,7 @@ function blankCur(d){
 function load(){
   let d=null;
   try{d=JSON.parse(localStorage.getItem(LS))}catch(e){}
+  if(!d||!d.mat){try{const n=window.Android&&Android.loadData&&Android.loadData();if(n)d=JSON.parse(n)}catch(e){}} // copia de la app
   if(!d||!d.mat)d=fresh();
   d.set=Object.assign({},DEF_SET,d.set||{});
   if(d.set.pctMax===15)d.set.pctMax=DEF_SET.pctMax; // límite antiguo, demasiado alto para soja
@@ -376,7 +377,11 @@ function load(){
   return d;
 }
 let DB=load();
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){toast("No se pudo guardar")}};
+const save=()=>{
+  const j=JSON.stringify(DB);
+  try{localStorage.setItem(LS,j)}catch(e){toast("No se pudo guardar")}
+  try{if(window.Android&&Android.saveData)Android.saveData(j)}catch(e){}
+};
 const cur=()=>DB.cur;
 const find=(l,id)=>DB.mat[l].find(x=>x.id===id)||{id,name:"(material borrado)",price:0,gone:true};
 const recipe=id=>DB.recipes.find(r=>r.id===id);
@@ -779,10 +784,10 @@ $("s-set").addEventListener("change",e=>{
 
 /* ---------- Actualizaciones (las avisa MainActivity) ---------- */
 const WEB_VERSION=+document.querySelector('meta[name="web-version"]').content;
-window.onWebUpdate=v=>{$("updBanner").hidden=false};
+window.onWebUpdate=v=>{$("updBanner").hidden=false;window.scrollTo(0,0);toast("✨ Versión nueva lista: pulsa Actualizar")};
 window.onWebUpToDate=()=>toast("Ya tienes la última versión");
 window.onWebUpdateError=()=>toast("Sin conexión: inténtalo más tarde");
-$("updBtn").onclick=()=>{save();if(window.Android&&Android.reload)Android.reload();else location.reload()};
+$("updBtn").onclick=()=>{save();toast("Actualizando…");if(window.Android&&Android.reload)Android.reload();else location.reload()};
 
 /* ---------- Inicio ---------- */
 save();
