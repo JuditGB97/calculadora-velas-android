@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="web-version" content="8">
+<meta name="web-version" content="9">
 <meta name="min-native" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
@@ -201,17 +201,17 @@ body.menu #drawer{transform:none}
 
     <div class="card">
       <div class="field">
-        <label for="vol">¿Cuánto rellenas? <button type="button" class="i" data-info="vol" aria-label="Ayuda">ⓘ</button></label>
-        <div class="suf big-in"><input id="vol" data-k="vol" type="number" inputmode="decimal" min="1"><span>ml</span></div>
-        <div class="chips" id="presets"></div>
-      </div>
-      <div class="field">
         <label for="n">¿Cuántas velas vas a hacer?</label>
         <div class="suf big-in"><input id="n" data-k="n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1" autocomplete="off"><span id="nUnit">velas</span></div>
       </div>
       <div class="field">
-        <label for="ess">Esencia <button type="button" class="i" data-info="pct" aria-label="Ayuda">ⓘ</button></label>
-        <div class="ess-row"><select id="ess" data-k="ess"></select><div class="suf"><input id="pct" data-k="pct" type="number" inputmode="decimal" min="1" step="0.5" aria-label="% de esencia"><span>%</span></div></div>
+        <label for="vol">¿Cuántos ml tiene el recipiente? <button type="button" class="i" data-info="vol" aria-label="Ayuda">ⓘ</button></label>
+        <div class="suf big-in"><input id="vol" data-k="vol" type="number" inputmode="decimal" min="1"><span>ml</span></div>
+        <div class="chips" id="presets"></div>
+      </div>
+      <div class="field">
+        <label for="ess">Aceite esencial <button type="button" class="i" data-info="pct" aria-label="Ayuda">ⓘ</button></label>
+        <div class="ess-row"><select id="ess" data-k="ess"></select><div class="suf"><input id="pct" data-k="pct" type="number" inputmode="decimal" min="1" step="0.5" aria-label="% de aceite esencial"><span>%</span></div></div>
         <p class="warn" id="ewarn" hidden></p>
       </div>
       <div class="field">
@@ -252,7 +252,7 @@ body.menu #drawer{transform:none}
 
   <!-- RECETAS -->
   <section id="s-recipes" hidden>
-    <input id="rsearch" type="search" placeholder="🔍 Buscar receta, esencia, nota…" style="margin-bottom:14px;background:var(--card)">
+    <input id="rsearch" type="search" placeholder="🔍 Buscar receta, aceite, nota…" style="margin-bottom:14px;background:var(--card)">
     <div id="rlist"></div>
   </section>
 
@@ -336,12 +336,12 @@ const pctF=x=>x.toLocaleString("es-ES",{maximumFractionDigits:1})+" %";
 /* ---------- Datos ---------- */
 const DEF_SET={stear:5,dens:0.9,dpm:20,colMinD:8,colMaxD:12,colLimit:15,per100:80,pct:10,pctWarn:10,pctMax:12,margin:60,price:9.99};
 const SET_GROUPS=[
-  {title:"Vela nueva",note:"Valores con los que empieza una vela nueva en la calculadora.",fields:[["per100","Cera por cada 100 ml (g)",1],["pct","Esencia (%)",0.5],["price","Precio de venta (€)",0.01],["margin","Margen que quieres ganar (%)",1]]},
+  {title:"Vela nueva",note:"Valores con los que empieza una vela nueva en la calculadora.",fields:[["per100","Cera por cada 100 ml (g)",1],["pct","Aceite esencial (%)",0.5],["price","Precio de venta (€)",0.01],["margin","Margen que quieres ganar (%)",1]]},
   {title:"Colorante",note:"Gotas por cada 100 g de cera. Ajústalo a tu colorante: prueba cuántas gotas necesitas y ponlo aquí.",fields:[["colMinD","Mínimo",0.5],["colMaxD","Máximo",0.5],["colLimit","Avisar si pasa de",0.5]]},
-  {title:"Esencia",fields:[["pctWarn","Avisar si pasa de (%)",0.5],["pctMax","Máximo permitido (%)",0.5]]},
-  {title:"Fórmulas avanzadas",adv:true,fields:[["stear","Ácido esteárico (% de la cera)",0.5],["dens","Densidad de la esencia (g/ml)",0.01],["dpm","Gotas por ml",1]]}
+  {title:"Aceite esencial",fields:[["pctWarn","Avisar si pasa de (%)",0.5],["pctMax","Máximo permitido (%)",0.5]]},
+  {title:"Fórmulas avanzadas",adv:true,fields:[["stear","Ácido esteárico (% de la cera)",0.5],["dens","Densidad del aceite (g/ml)",0.01],["dpm","Gotas por ml",1]]}
 ];
-const LISTS=[["ess","Esencias","€/ml"],["con","Recipientes","€/ud"],["wick","Mechas","€/ud"],["pack","Embalaje","€/ud"]];
+const LISTS=[["ess","Aceites esenciales","€/ml"],["con","Recipientes","€/ud"],["wick","Mechas","€/ud"],["pack","Embalaje","€/ud"]];
 const RF=["vol","per100","pct","ess","con","wick","price","pack","nodye","colorName","layers"]; // campos que guarda una receta
 
 function fresh(){
@@ -479,8 +479,8 @@ function share(text,title){
 
 /* ---------- Ayudas (ⓘ) ---------- */
 const INFO={
-  vol:["¿Cuánto rellenas?","Pon los ml que realmente rellenas, no la capacidad del recipiente.\n\nSi no lo sabes, llena el recipiente de agua hasta donde llegará la cera y mídela."],
-  pct:["Esencia","El % se calcula sobre el peso de la cera.\n\nCon cera de soja se suele usar entre un 8 y un 10 %. Comprueba el máximo que indica tu proveedor para cada esencia: demasiada esencia puede ahogar la mecha y hacer que la vela «sude»."],
+  vol:["¿Cuántos ml tiene el recipiente?","Pon los ml que vas a rellenar de cera en cada recipiente. Si no lo llenas hasta arriba, pon solo hasta donde llegará la cera.\n\nSi no lo sabes, llena el recipiente de agua hasta esa altura y mídela."],
+  pct:["Aceite esencial","El % se calcula sobre el peso de la cera.\n\nCon cera de soja se suele usar entre un 8 y un 10 %. Comprueba el máximo que indica tu proveedor para cada aceite: demasiado aceite puede ahogar la mecha y hacer que la vela «sude»."],
   per100:["Gramos de cera por cada 100 ml","La cera pesa menos que el agua (unos 0,9 g/ml), por eso 100 ml son unos 80 g y no 100.\n\nAjusta este número a lo que te funciona de verdad: el esteárico, la esencia y el colorante se calculan a partir de él."],
   color:["Color","• Con color: toda la vela del mismo color.\n• Sin color: blanca o del color natural de la cera.\n• Varios: por ejemplo un bastón de caramelo (Rojo 50 % con tinte y Blanco 50 % sin tinte). Te dice cuánto preparar de cada color.\n\nEl colorante es orientativo: añádelo poco a poco y prueba una gota de cera en un plato blanco frío. La soja aclara mucho al cuajar."]
 };
@@ -497,7 +497,22 @@ function options(id,l,sel){
   const list=DB.mat[l];
   let h=list.map(it=>`<option value="${esc(it.id)}">${esc(it.name)}</option>`).join("");
   if(!list.some(x=>x.id===sel))h=`<option value="${esc(sel)}">(material borrado)</option>`+h;
+  if(l==="ess")h+=`<option value="__new">➕ Añadir aceite esencial…</option>`;
   $(id).innerHTML=h;$(id).value=sel;
+}
+function newEss(){
+  modal(`<h3>Nuevo aceite esencial</h3>
+    <div class="field"><label for="mEss">Nombre</label><input id="mEss" placeholder="Por ejemplo: Lavanda" maxlength="60"></div>
+    <div class="field"><label for="mEssP">Precio <span class="count">(opcional, para calcular el coste)</span></label><div class="suf"><input id="mEssP" type="number" inputmode="decimal" step="0.0001" placeholder="0" style="padding-right:56px"><span>€/ml</span></div>
+    <p class="note">Si lo compras en bote: precio del bote ÷ ml del bote.</p></div>
+    <div class="row"><button class="btn" id="mNo">Cancelar</button><button class="btn pri" id="mOk">Añadir</button></div>`);
+  $("mNo").onclick=closeModal;
+  $("mOk").onclick=()=>{
+    const nm=$("mEss").value.trim();if(!nm){$("mEss").focus();return}
+    const it={id:uid(),name:nm,price:num($("mEssP").value,0)};
+    DB.mat.ess.push(it);cur().ess=it.id;save();closeModal();fillInputs();refresh();toast(`Añadido: ${nm}`);
+  };
+  setTimeout(()=>$("mEss").focus(),50);
 }
 function fillInputs(){
   const c=cur();
@@ -539,6 +554,7 @@ $("lrows").addEventListener("click",e=>{
 function onField(e){
   const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;
   const c=cur();
+  if(k==="ess"&&el.value==="__new"){el.value=c.ess;if(!$("modal").classList.contains("open"))newEss();return}
   c[k]=el.type==="checkbox"?el.checked:el.value;
   if(k==="n"){const v=el.value.replace(/\D/g,"").replace(/^0+/,"");if(v!==el.value)el.value=v;c.n=v} // solo números
   document.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{if(o!==el&&o.type!=="checkbox")o.value=c[k]});
@@ -558,7 +574,7 @@ function resRows(x,F,withSub){
   const d=drops(x.dMin*F,x.dMax*F);
   return resRow("🕯️","Cera de soja","",fN(x.wax*F),"g")+
     resRow("🧂","Ácido esteárico","",fN(x.stear*F),"g")+
-    resRow("💧","Esencia",`≈ ${Math.round(x.esDr*F)} gotas`,fN(x.esMl*F),"ml")+
+    resRow("💧","Aceite esencial",`≈ ${Math.round(x.esDr*F)} gotas`,fN(x.esMl*F),"ml")+
     (x.dMax>0?resRow("🎨","Colorante",withSub&&x.dMax*F<1?"moja la punta de un palillo":"",d,d==="menos de 1"?"gota":"gotas"):"");
 }
 
@@ -599,7 +615,7 @@ function refresh(){
   // consejos
   const tips=[
     `<b>Colorante:</b> es orientativo (${fN(S.colMinD)}–${fN(S.colMaxD)} gotas por cada 100 g de cera). Échalo poco a poco y prueba una gota de cera en un plato blanco frío: la soja aclara mucho al cuajar. Usa colorante para velas; pigmentos, ceras de colores o colorante alimentario pueden obstruir la mecha.`,
-    `<b>Gotas de esencia:</b> calculadas a ${fN(S.dpm)} gotas por ml. Si tu cuentagotas las hace más pequeñas, fíate más de los ml.`
+    `<b>Gotas de aceite:</b> calculadas a ${fN(S.dpm)} gotas por ml. Si tu cuentagotas las hace más pequeñas, fíate más de los ml.`
   ];
   if(r.multi)tips.push(`<b>Capas:</b> vierte la siguiente cuando la anterior tenga una costra firme pero siga templada, así se pegan bien.`);
   $("tips").innerHTML=tips.map(t=>`<p>${t}</p>`).join("");
@@ -643,7 +659,7 @@ $("rnew").onclick=async()=>{
 };
 $("saveBtn").onclick=()=>{
   const c=cur(),rec=c.recipeId&&recipe(c.recipeId),r=calc(c);
-  const name=rec?rec.name:`${r.ess.name.replace(/^Esencia\s+/i,"")} ${fN(r.V)} ml`;
+  const name=rec?rec.name:`${r.ess.name.replace(/^(Esencia|Aceite( esencial)?)( de)?\s+/i,"")} ${fN(r.V)} ml`;
   modal(`<h3>${rec?"Guardar receta":"Nueva receta"}</h3>
     <div class="field"><label for="mName">Nombre</label><input id="mName" value="${esc(name)}" maxlength="80"></div>
     <div class="field"><label for="mNotes">Notas <span class="count">(opcional)</span></label><textarea id="mNotes" rows="3" placeholder="Prueba de quemado, temperatura de vertido…">${esc(rec?rec.notes:"")}</textarea></div>
@@ -662,8 +678,8 @@ $("saveBtn").onclick=()=>{
 };
 function recipeText(rec,c){
   const r=calc(c);
-  let t=`🕯️ ${rec?rec.name:"Vela"}\n${fN(r.V)} ml · cera ${fN(r.per100)} g por 100 ml · esencia ${pctF(r.pct)}\n\nPor vela:\n• Cera de soja: ${fN(r.wax)} g\n• Ácido esteárico: ${fN(r.stear)} g\n• Esencia: ${fN(r.esMl)} ml (≈ ${Math.round(r.esDr)} gotas)`+(r.dMax>0?`\n• Colorante${!r.multi&&c.colorName?` (${c.colorName})`:""}: ${drops(r.dMin,r.dMax)} gotas`:"\n• Sin colorante")+`\n\n${r.ess.name} · ${r.con.name} · ${r.wick.name}`;
-  if(r.multi)t+=`\n\nPor colores (1 vela):`+r.lay.map(l=>`\n• ${l.name} (${pctF(l.fr*100)}): cera ${fN(l.wax)} g, esteárico ${fN(l.stear)} g, esencia ${fN(l.esMl)} ml, `+(l.dye?`colorante ${drops(l.dMin,l.dMax)} gotas`:"sin colorante")).join("");
+  let t=`🕯️ ${rec?rec.name:"Vela"}\n${fN(r.V)} ml · cera ${fN(r.per100)} g por 100 ml · aceite esencial ${pctF(r.pct)}\n\nPor vela:\n• Cera de soja: ${fN(r.wax)} g\n• Ácido esteárico: ${fN(r.stear)} g\n• Aceite esencial: ${fN(r.esMl)} ml (≈ ${Math.round(r.esDr)} gotas)`+(r.dMax>0?`\n• Colorante${!r.multi&&c.colorName?` (${c.colorName})`:""}: ${drops(r.dMin,r.dMax)} gotas`:"\n• Sin colorante")+`\n\n${r.ess.name} · ${r.con.name} · ${r.wick.name}`;
+  if(r.multi)t+=`\n\nPor colores (1 vela):`+r.lay.map(l=>`\n• ${l.name} (${pctF(l.fr*100)}): cera ${fN(l.wax)} g, esteárico ${fN(l.stear)} g, aceite ${fN(l.esMl)} ml, `+(l.dye?`colorante ${drops(l.dMin,l.dMax)} gotas`:"sin colorante")).join("");
   if(rec&&rec.notes)t+=`\n\nNotas: ${rec.notes}`;
   return t;
 }
@@ -778,7 +794,7 @@ $("s-set").addEventListener("change",e=>{
   if(!isFinite(v)||v<0||(k==="dens"&&v<=0)){e.target.value=DB.set[k];toast("Valor no válido");return}
   DB.set[k]=v;save();
   if((k==="colMaxD"||k==="colLimit")&&DB.set.colMaxD>DB.set.colLimit)toast("⚠️ Colorante por encima del límite");
-  if((k==="pctWarn"||k==="pctMax")&&DB.set.pctWarn>DB.set.pctMax)toast("El aviso de esencia es mayor que el máximo");
+  if((k==="pctWarn"||k==="pctMax")&&DB.set.pctWarn>DB.set.pctMax)toast("El aviso de aceite es mayor que el máximo");
   if((k==="colMinD"||k==="colMaxD")&&DB.set.colMinD>DB.set.colMaxD)toast("El mínimo de colorante es mayor que el máximo");
 });
 
