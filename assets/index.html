@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="web-version" content="11">
+<meta name="web-version" content="12">
 <meta name="min-native" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de velas aromáticas</title>
@@ -300,8 +300,7 @@ body.menu #drawer{transform:none}
 
 <div id="bar" hidden>
   <div class="in">
-    <div class="sum" data-go="costs"><small>Coste · ganancia por vela ›</small><b id="barCost"></b> · <b id="barGain"></b></div>
-    <button class="btn pri" id="saveBtn">💾 Guardar</button>
+    <button class="btn pri" id="saveBtn" style="flex:1">💾 Guardar receta</button>
   </div>
 </div>
 <div id="modal"><div class="sheet" id="sheet"></div></div>
@@ -620,9 +619,7 @@ function refresh(){
   if(r.multi)tips.push(`<b>Capas:</b> vierte la siguiente cuando la anterior tenga una costra firme pero siga templada, así se pegan bien.`);
   $("tips").innerHTML=tips.map(t=>`<p>${t}</p>`).join("");
   // barra inferior
-  $("barCost").textContent=eur(r.cost);
-  $("barGain").textContent=(r.gain>=0?"+":"")+eur(r.gain);$("barGain").className=r.gain>=0?"pos":"neg";
-  $("saveBtn").textContent=rec&&!isDirty(c)?"✓ Guardada":"💾 Guardar";
+  $("saveBtn").textContent=rec&&!isDirty(c)?"✓ Receta guardada":"💾 Guardar receta";
   // gastos
   $("gsel").innerHTML=(rec?"":`<option value="">Vela actual (sin guardar)</option>`)+DB.recipes.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.id===c.recipeId&&isDirty(c)?" (con cambios)":""}</option>`).join("");
   $("gsel").value=rec?rec.id:"";
